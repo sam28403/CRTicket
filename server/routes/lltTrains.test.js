@@ -36,7 +36,7 @@ test('日期不限查询窗口，校验闰日并按生效区间与循环掩码�
   }, '2026-10-01'), true)
 })
 
-test('优先按 G、D、C、S、Z、N、V、Y 分组，其余车次按数字排序，保留多车次和后缀', () => {
+test('优先按 X、G、T、K、D、C、S、Z、N、V、Y 分组，其余车次按数字排序，保留多车次和后缀', () => {
   const codes = [
     '1461', 'K10', 'T1', 'Z1', 'S1', 'C1', 'D1', 'G10', 'G2', 'L1',
     'G2B', 'G3/G4', 'Y10', 'Y2', 'N10', 'N2B', 'N2', 'N3/N4',
@@ -54,15 +54,17 @@ test('优先按 G、D、C、S、Z、N、V、Y 分组，其余车次按数字排�
   })
   const result = listLltTrains({ version: '20261010', trains }, '2026-10-08')
   assert.deepEqual(result.trains.map(row => row.train), [
-    'G2', 'G2B', 'G3/G4', 'G10', 'G100', 'D1', 'C1',
+    'X1', 'G2', 'G2B', 'G3/G4', 'G10', 'G100',
+    'T1', 'K10', 'D1', 'C1',
     'S1', 'Z1', 'N2', 'N2B', 'N3/N4', 'N10',
     'V2', 'V3B', 'V4/V5', 'V10', 'Y2', 'Y10',
-    'L1', 'T1', 'X1', 'K10', '1461', '1462B', '50001',
+    'L1', '1461', '1462B', '50001',
   ])
   assert.equal(result.total, 26)
-  assert.deepEqual(result.trains[0], { train: 'G2', from: '始发站', to: '终到站', duration: '29:05', stationCount: 2, mileage: 1318 })
-  assert.equal(result.trains[4].duration, '01:02')
-  assert.equal(result.trains[4].mileage, null)
+  assert.deepEqual(result.trains.find(row => row.train === 'G2'), { train: 'G2', from: '始发站', to: '终到站', duration: '29:05', stationCount: 2, mileage: 1318 })
+  const g100 = result.trains.find(row => row.train === 'G100')
+  assert.equal(g100.duration, '01:02')
+  assert.equal(g100.mileage, null)
 })
 
 test('变更上下行车次可按任一完整车次号查询，并遵守日期及精确记录优先', () => {

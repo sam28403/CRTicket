@@ -6,9 +6,9 @@ import { loadLcrOfflineDatabase } from '../db/lcrOffline.js'
 
 const dayMs = 86400000
 // 新规则 1：启用时替换上方 categories 定义。
-   const categories = ['G', 'D', 'C', 'S', 'Z', 'N', 'V', 'Y']
+// const categories = ['G', 'D', 'C', 'S', 'Z', 'N', 'V', 'Y']
 // 新规则 2：启用时替换上方 categories 定义。
-// const categories = ['X', 'G', 'T', 'K', 'D', 'C', 'S', 'Z', 'N', 'V', 'Y']
+   const categories = ['X', 'G', 'T', 'K', 'D', 'C', 'S', 'Z', 'N', 'V', 'Y']
 
 export function validListDate(date) {
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false

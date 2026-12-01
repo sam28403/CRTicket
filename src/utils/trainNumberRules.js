@@ -7,12 +7,12 @@ const rule1Ranges = {
   N: [[1, 1998]],
   V: [[1, 5998], [6001, 6998], [7001, 7998]],
 }
-/*
+
 const rule2Ranges = {
   ...rule1Ranges,
   X: [[1, 9998]],
 }
-
+/*
 const rule3Ranges = {
   X: [[1, 9998]],
   G: [[1, 9998]],
@@ -43,10 +43,10 @@ export function isValidTrainNumber(value) {
   // return currentRule.test(value)
 
   // 新规则 1：保留当前规则，新增指定 N、V 号段。
-  return currentRule.test(value) || matchesTrainRanges(value, rule1Ranges)
+  // return currentRule.test(value) || matchesTrainRanges(value, rule1Ranges)
 
   // 新规则 2：保留当前规则，新增指定 N、V、X 号段。
-  // return currentRule.test(value) || matchesTrainRanges(value, rule2Ranges)
+  return currentRule.test(value) || matchesTrainRanges(value, rule2Ranges)
 
   // 新规则 3：废除当前规则，仅允许 rule3Ranges 中的号段。
   // return matchesTrainRanges(value, rule3Ranges)
