@@ -11,7 +11,12 @@ import { isTrainQueryDateInRange, trainQueryRange } from '@/utils/trainQueryDate
 import { displayTrainCode, trainInfoForDisplay } from '@/utils/trainDisplay.js'
 import { trainQueryCode, trainQuerySourceLocation } from '@/utils/trainQuerySource.js'
 import { matchingTrainRecord } from '@/utils/trainQueryRecord.js'
-import { hasTrainTimeZoneOptions, trainStopsInTimeZone, trainTimeZones } from '@/utils/trainTimeZoneDisplay.js'
+import {
+  hasTrainTimeZoneOptions,
+  internationalTrainTimeZones,
+  trainStopsInTimeZone,
+  trainTimeZones,
+} from '@/utils/trainTimeZoneDisplay.js'
 import { getTrainNumberError } from '@/utils/ticketShared.js'
 
 defineOptions({ name: 'TrainQuery' })
@@ -35,10 +40,14 @@ const trainInputError = computed(() => {
 })
 const selectedTimeZone = ref(null)
 const lcrTimeZone = computed(() => (result.value?.defaultTimeZone ?? result.value?.timeZone) === 'vientiane')
-const showTimeZone = computed(() => lcrTimeZone.value || hasTrainTimeZoneOptions(route.query.record || route.query.train))
-const timeZoneOptions = computed(() =>
-  lcrTimeZone.value ? trainTimeZones.filter(option => option.value !== 'local') : trainTimeZones
+const foreignTimeZone = computed(() => result.value?.foreignTimeZone)
+const showTimeZone = computed(() =>
+  Boolean(foreignTimeZone.value) || lcrTimeZone.value || hasTrainTimeZoneOptions(route.query.record || route.query.train)
 )
+const timeZoneOptions = computed(() => {
+  if (foreignTimeZone.value) return internationalTrainTimeZones(foreignTimeZone.value)
+  return lcrTimeZone.value ? trainTimeZones.filter(option => option.value !== 'local') : trainTimeZones
+})
 const timeZone = computed({
   get: () => selectedTimeZone.value ?? (lcrTimeZone.value ? 'vientiane' : 'local'),
   set: value => { selectedTimeZone.value = value },
@@ -278,7 +287,10 @@ onBeforeUnmount(() => {
           </el-select>
           <div class="result-heading">
             <strong>
-              {{ result.train }}　<StationLink :name="result.from" /> → <StationLink :name="result.to" />
+              {{ result.train }}　
+              <StationLink :name="result.from" :enabled="result.stops[0].stationBoardAvailable !== false" />
+              →
+              <StationLink :name="result.to" :enabled="result.stops.at(-1).stationBoardAvailable !== false" />
             </strong>
             <el-text type="info" size="small">
               车站数据：<a
@@ -295,7 +307,9 @@ onBeforeUnmount(() => {
             <el-table-column prop="no" label="站序" width="70" align="center" />
             <el-table-column prop="train" label="车次" min-width="100" />
             <el-table-column prop="station" label="站名" min-width="120">
-              <template #default="{ row }"><StationLink :name="row.station" /></template>
+              <template #default="{ row }">
+                <StationLink :name="row.station" :enabled="row.stationBoardAvailable !== false" />
+              </template>
             </el-table-column>
             <el-table-column label="到达时间" min-width="150">
               <template #default="{ row, $index }">
@@ -314,7 +328,7 @@ onBeforeUnmount(() => {
               <template #default="{ row, $index }">
                 {{ $index === result.stops.length - 1 ? '终到站' : row.departure || '—' }}
                 <el-tag
-                  v-if="showTimeZone && row.departure && row.departureDay && (!row.arrival || row.departureDay !== row.arrivalDay)"
+                  v-if="row.departure && row.departureDay && (!row.arrival || row.departureDay !== row.arrivalDay)"
                   size="small"
                   effect="plain"
                   class="arrival-day"
@@ -335,7 +349,7 @@ onBeforeUnmount(() => {
               <div class="stop-heading">
                 <strong>
                   <span class="stop-number">{{ stop.no }}</span>
-                  <StationLink :name="stop.station" />
+                  <StationLink :name="stop.station" :enabled="stop.stationBoardAvailable !== false" />
                 </strong>
                 <el-text size="small">{{ stop.train }}</el-text>
               </div>
@@ -359,7 +373,7 @@ onBeforeUnmount(() => {
                   <dd>
                     {{ index === result.stops.length - 1 ? '终到站' : stop.departure || '—' }}
                     <el-tag
-                      v-if="showTimeZone && stop.departure && stop.departureDay && (!stop.arrival || stop.departureDay !== stop.arrivalDay)"
+                      v-if="stop.departure && stop.departureDay && (!stop.arrival || stop.departureDay !== stop.arrivalDay)"
                       size="small"
                       effect="plain"
                       class="arrival-day"
@@ -388,7 +402,11 @@ onBeforeUnmount(() => {
                 : '输入车次和始发日期查询时刻表'"
         />
       </el-card>
-      <TrainRouteMap v-if="displayStops.length" :train="result.train" :stops="displayStops" />
+      <TrainRouteMap
+        v-if="displayStops.length && result.dataset !== 'international'"
+        :train="result.train"
+        :stops="displayStops"
+      />
     </main>
   </div>
 </template>

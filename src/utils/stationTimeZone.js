@@ -1,5 +1,11 @@
 import { normalizeStationName } from './stationName.js'
 
+export const timeZoneOffsets = {
+  beijing: 480,
+  hanoi: 420,
+  pyongyang: 540,
+}
+
 const vientianeStations = new Set([
   '磨丁', '纳堆', '纳磨', '孟赛', '孟阿', '琅勃拉邦', '卡西', '嘎西', '万荣',
   '蓬洪', '蓬宋', '万象北', '万象', '万象南',

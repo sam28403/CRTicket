@@ -3,6 +3,7 @@ import { rateLimit } from '../security.js'
 import { loadLltDatabase } from './lltskb.js'
 import { clockMinutes } from './trainClock.js'
 import { loadLcrOfflineDatabase } from '../db/lcrOffline.js'
+import { internationalDomesticRecords, internationalQueryCode, internationalTrainDetail } from './internationalTrain.js'
 
 const dayMs = 86400000
 // 新规则 1：启用时替换上方 categories 定义。
@@ -87,6 +88,11 @@ export function findLltTrainCandidates(database, train, date) {
   })
 }
 
+export function findInternationalDomesticRecord(database, records, date) {
+  return records.map(record => database.trains.get(record))
+    .find(item => runsOnDate(item?.schedule, date))
+}
+
 function offlineTrainDetail(item, train, date, database, dataset) {
   const stops = item?.stops || []
   return {
@@ -107,7 +113,12 @@ export function createLltTrainsRouter(loadDatabase = loadLltDatabase, loadLcr = 
   const summaries = new WeakMap()
   router.use(rateLimit(30, 60000))
   router.get('/detail', async (req, res) => {
-    const { train, date, dataset } = req.query
+    const { date, dataset } = req.query
+    const requested = req.query.train
+    const code = internationalQueryCode(requested)
+    const domesticRecords = internationalDomesticRecords(code)
+    const exactRecord = domesticRecords.includes(requested)
+    const train = exactRecord ? requested : code
     if (
       !validListDate(date)
       || typeof train !== 'string'
@@ -133,20 +144,26 @@ export function createLltTrainsRouter(loadDatabase = loadLltDatabase, loadLcr = 
         const [primary, ...alternatives] = lcrTrains
         return res.json({ success: true, ...(primary ?? offlineTrainDetail(null, train, date, lcr.value, 'lcr')), alternatives })
       }
-      if (llt.status === 'rejected' && !lcrTrains.length) throw llt.reason
-      const candidates = llt.value ? findLltTrainCandidates(llt.value, train, date) : []
+      const international = internationalTrainDetail(code, date)
+      const alternatives = international ? [...lcrTrains, international] : lcrTrains
+      if (llt.status === 'rejected' && !alternatives.length) throw llt.reason
+      const scheduledRecord = llt.value && !exactRecord
+        ? findInternationalDomesticRecord(llt.value, domesticRecords, date)
+        : null
+      const candidates = scheduledRecord ? [scheduledRecord]
+        : llt.value ? findLltTrainCandidates(llt.value, train, date) : []
       if (candidates.length > 1) {
         return res.status(409).json({
           success: false,
           message: '该日期存在多个同名车次，请从车次列表选择完整车次',
         })
       }
-      if (!candidates.length && lcrTrains.length) {
-        const [primary, ...alternatives] = lcrTrains
-        return res.json({ success: true, ...primary, alternatives })
+      if (!candidates.length && alternatives.length) {
+        const [primary, ...remaining] = alternatives
+        return res.json({ success: true, ...primary, alternatives: remaining })
       }
       if (!candidates.length && lcr.status === 'rejected') throw lcr.reason
-      res.json({ success: true, ...offlineTrainDetail(candidates[0], train, date, llt.value, 'llt'), alternatives: lcrTrains })
+      res.json({ success: true, ...offlineTrainDetail(candidates[0], train, date, llt.value, 'llt'), alternatives })
     } catch (error) {
       res.status(502).json({
         success: false,

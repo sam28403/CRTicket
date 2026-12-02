@@ -7,6 +7,7 @@ import { loadLltDatabase } from './lltskb.js'
 import { query12306Station, query12306StationForLocalDate } from './station12306.js'
 import { listLltStation } from './stationLlt.js'
 import { loadLcrOfflineDatabase } from '../db/lcrOffline.js'
+import { isInternationalForeignStation } from './internationalTrain.js'
 
 const stations = new Map(parseStations().map(station => [station.name, station]))
 
@@ -72,6 +73,9 @@ export function createStationRouter(options = {}) {
         success: false,
         message: !station ? '请输入车站名称（不超过 30 个字）' : '车站大屏仅支持查询当天信息',
       })
+    }
+    if (isInternationalForeignStation(name) && !stations.has(name)) {
+      return res.status(404).json({ success: false, message: '该车站暂不提供车站大屏' })
     }
     // 列表外车站可能都没有电报码，按站名隔离缓存和并发请求。
     const key = `${date}-${station.name}`

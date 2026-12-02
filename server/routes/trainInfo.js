@@ -6,6 +6,8 @@ import { normalizeStationName } from '../../src/utils/stationName.js'
 import { loadLltDatabase } from './lltskb.js'
 import { clockMinutes } from './trainClock.js'
 import { createLcrTimetableLoader, queryLcrTimetable } from './lcrTimetable.js'
+import { internationalDomesticRecords, internationalQueryCode, internationalTrainDetail } from './internationalTrain.js'
+import { findInternationalDomesticRecord } from './lltTrains.js'
 
 const origin = 'https://kyfw.12306.cn'
 const stationCodes = new Map(stationData.split('@').filter(Boolean).map(row => {
@@ -123,6 +125,7 @@ async function query12306(train, date, fetchImpl) {
 }
 
 export async function queryTrainInfo(train, date, fetchImpl = fetch, loadDatabase = loadLltDatabase, loadLcr) {
+  const international = internationalTrainDetail(train, date)
   const lcrRequest = loadLcr ? queryLcrTimetable(train, date, loadLcr) : []
   let online
   let onlineError
@@ -130,7 +133,16 @@ export async function queryTrainInfo(train, date, fetchImpl = fetch, loadDatabas
   const lcrResults = await lcrRequest
   if (lcrResults.length && !online?.stops.length) return combineTrainResults(lcrResults)
 
-  const domestic = await resolveDomesticTrain(train, date, online, onlineError, loadDatabase)
+  let domestic
+  try {
+    domestic = await resolveDomesticTrain(train, date, online, onlineError, loadDatabase)
+  } catch (error) {
+    if (international) return international
+    throw error
+  }
+  if (international) {
+    return domestic.stops.length ? combineTrainResults([domestic, international]) : international
+  }
   if (lcrResults.length && (train === 'C85' || train === 'C86')) {
     const endpoints = [domestic.from, domestic.to].map(normalizeStationName)
     if (endpoints.includes('昆明') && endpoints.includes('香格里拉')) {
@@ -151,7 +163,8 @@ async function resolveDomesticTrain(train, date, online, onlineError, loadDataba
     return { ...online, warnings: [online.stops.length ? '路路通数据暂不可用，里程暂缺。' : '12306 未查到车次，路路通数据暂不可用，请稍后重试。'] }
   }
   // B/C 等后缀是离线库中的其他方案，不能仅凭车次前缀选中。
-  const candidates = [...database.trains.values()].filter(item =>
+  const scheduledRecord = findInternationalDomesticRecord(database, internationalDomesticRecords(train), date)
+  const candidates = scheduledRecord ? [scheduledRecord] : [...database.trains.values()].filter(item =>
     /^[A-Z]?\d+(?:\/[A-Z]?\d+)*$/.test(item.train) && matchesTrain(item.train, train))
   if (online?.stops.length) {
     const matched = candidates.filter(item => item.stops.length === online.stops.length &&
@@ -178,7 +191,9 @@ export function createTrainInfoRouter(fetchImpl = fetch, loadDatabase = loadLltD
   const loadLcr = createLcrTimetableLoader(fetchImpl)
   router.use(rateLimit(12, 60000))
   router.get('/', async (req, res) => {
-    const train = typeof req.query.train === 'string' ? req.query.train.trim().toUpperCase() : req.query.train
+    const train = typeof req.query.train === 'string'
+      ? internationalQueryCode(req.query.train.trim().toUpperCase())
+      : req.query.train
     const { date } = req.query
     const error = validateTrainQuery({ train, date })
     if (error) return res.status(400).json({ success: false, message: error })

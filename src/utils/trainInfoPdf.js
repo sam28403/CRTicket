@@ -39,9 +39,10 @@ export function trainPdfFilename(result) {
 }
 
 export function trainPdfRows(result) {
+  const showDayOffsets = result.timeZoneLabel && result.dataset !== 'international'
   const formatTime = (clock, day) => {
     if (!clock) return '----'
-    return result.timeZoneLabel && day ? `${clock} ${day > 0 ? '+' : ''}${day}` : clock
+    return showDayOffsets && day ? `${clock} ${day > 0 ? '+' : ''}${day}` : clock
   }
   return result.stops.map((stop, index) => {
     const arrival = formatTime(stop.arrival, stop.arrivalDay)

@@ -1,12 +1,21 @@
 import { normalizeStationName } from './stationName.js'
 import { displayTrainCode } from './trainDisplay.js'
-import { isVientianeStation, shiftClock } from './stationTimeZone.js'
+import { isVientianeStation, shiftClock, timeZoneOffsets } from './stationTimeZone.js'
 
 export const trainTimeZones = [
   { value: 'local', label: '当地时间' },
   { value: 'beijing', label: '北京时间' },
   { value: 'vientiane', label: '万象时间' },
 ]
+
+const foreignTimeZoneLabels = { pyongyang: '平壤时间', hanoi: '河内时间' }
+
+export function internationalTrainTimeZones(foreignTimeZone) {
+  return [
+    ...trainTimeZones.slice(0, 2),
+    { value: foreignTimeZone, label: foreignTimeZoneLabels[foreignTimeZone] },
+  ]
+}
 
 export function hasTrainTimeZoneOptions(code) {
   const parts = displayTrainCode(code).toUpperCase().split('/')
@@ -35,6 +44,12 @@ function shiftStop(stop, offset) {
 }
 
 export function trainStopsInTimeZone(stops, zone, sourceZone = 'beijing') {
+  if (sourceZone === 'local') {
+    const offset = timeZoneOffsets[zone]
+    return Number.isFinite(offset)
+      ? stops.map(stop => shiftStop(stop, offset - stop.utcOffsetMinutes))
+      : stops
+  }
   if (sourceZone === 'vientiane') {
     return zone === 'beijing' ? stops.map(stop => shiftStop(stop, 60)) : stops
   }
