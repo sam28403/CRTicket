@@ -33,14 +33,17 @@ npm run dev
 node server/app.js
 ```
 
-后端默认地址：`http://localhost:3000`，接口前缀如下：
+后端默认监听 `http://127.0.0.1:3000`，接口前缀如下。
 
 - `/api/user`
 - `/api/ticket`
 - `/api/left-ticket`
 - `/api/train-info`
 - `/api/llt-trains`
+- `/api/ticket-samples`
 - `/api/station`
+
+部署时随服务端代码保留 `server/db/lcr-offline.json` 与 `server/db/llt-offline.json`。路路通仍需从后端加载上游数据包，手动补录在解析后合并。更新路路通补录快照后重启后端。
 
 ### 生产构建
 
@@ -76,7 +79,7 @@ VITE_DEPLOY_TARGET=github
 
 余票监控、车次查询与车站大屏仍可在本地完整服务中使用。若未来另行部署 HTTPS 后端代理，可在构建时将 `VITE_API_BASE_URL` 指向该服务，并在后端 `ALLOWED_ORIGINS` 中加入 Pages 域名；完成部署和安全验证后，再单独放开 `/monitor`、`/train` 和 `/station`。不要使用公开 CORS 代理：查询内容和访问来源会交给第三方，稳定性与限流也无法控制。
 
-仓库现有 GitHub Actions 工作流为 `.github/workflows/deploy-to-pages-repo.yml`。当前工作流不部署 `server/app.js`，GitHub Pages 也不会提供本地 Vite 的 `/api` 代理，所以构建产物会保持余票监控、车次查询与车站大屏入口冻结。
+GitHub Actions 工作流 `.github/workflows/deploy-to-pages-repo.yml` 在推送 `main` 时设置 `VITE_DEPLOY_TARGET=github`，运行 `npm run build` 并发布 `dist/`。Pages 仅部署静态前端，余票监控、车次查询与车站大屏入口保持冻结。
 
 ### 本地预览构建产物
 

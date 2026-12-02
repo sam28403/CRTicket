@@ -4,6 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { buffer } from 'node:stream/consumers'
 import yazl from 'yazl'
 import { createLltLoader, parseLltArchive, parseLltFiles, readLltNumber, readLltDate } from './lltskb.js'
+import { findLltTrainCandidates, listLltTrains } from './lltTrains.js'
 import { listLltStation } from './stationLlt.js'
 import { stationBoardRows } from '../../src/utils/stationBoard.js'
 import { stationTrainLocation } from '../../src/utils/stationNavigation.js'
@@ -127,6 +128,43 @@ test('更新包下载合并并发请求、兼容 manifest 格式错误，缓存�
   assert.equal(calls, 2)
 })
 
+test('路路通补录车次按各自开行日进入车次列表和离线车站查询', async () => {
+  const load = createLltLoader(async url => new Response(url.endsWith('android.ver')
+    ? '{"version":{"data":"20261004"}}'
+    : archivedFixture))
+  const database = await load()
+
+  const calendar = [
+    ['2026-11-23', []],
+    ['2026-11-25', []],
+    ['2026-11-27', ['V24']],
+    ['2026-11-30', ['V4']],
+    ['2027-06-11', ['V24']],
+    ['2027-06-14', ['V4']],
+    ['2027-06-15', []],
+    ['2027-06-18', []],
+    ['2027-06-21', []],
+  ]
+  for (const [date, expected] of calendar) {
+    assert.deepEqual(listLltTrains(database, date).trains.map(row => row.train), expected, date)
+  }
+
+  for (const [train, date] of [['V4', '2026-11-30'], ['V24', '2026-11-27']]) {
+    const [item] = findLltTrainCandidates(database, train, date)
+    assert.deepEqual(item.stops.map(({ station, arrival, departure, mileage }) =>
+      [station, arrival, departure, mileage]), [
+      ['二连', null, '02:00', 0],
+      ['朱日和', '04:07', '04:09', 159],
+      ['集宁南', '06:37', '06:55', 333],
+      ['张家口', '11:01', '11:07', 638],
+      ['北京', '14:35', null, 835],
+    ])
+  }
+  const [arrival] = listLltStation(database, '北京', '2026-11-27')
+  assert.equal(arrival.train, 'V24')
+  assert.equal(arrival.arrival, '14:35')
+})
+
 test('版本不一致时不使用更新到一半的数据包', async () => {
   let calls = 0
   const load = createLltLoader(async url => {
@@ -246,7 +284,10 @@ test('主版本接口不可达时读取官方备用包，并缓存包内版本',
     if (url.endsWith('android.ver')) throw new TypeError('fetch failed')
     return new Response(archivedFixture)
   })
-  assert.equal((await load()).version, '20261004')
+  const database = await load()
+  assert.equal(database.version, '20261004')
+  assert.ok(database.trains.has('V4'))
+  assert.ok(database.trains.has('V24'))
   await load()
   assert.deepEqual(urls, ['http://down.lltskb.com/android.ver', 'http://223.107.87.50:8011/an.db'])
 })

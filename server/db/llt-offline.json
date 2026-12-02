@@ -1,0 +1,142 @@
+{
+  "checkedAt": "2026-12-02T03:24:44.000Z",
+  "timeZone": "beijing",
+  "trains": [
+    {
+      "train": "V4",
+      "schedule": {
+        "startDate": "2026-11-25",
+        "endDate": "2027-06-15",
+        "rule": {
+          "period": 7,
+          "mask": 32
+        }
+      },
+      "stops": [
+        {
+          "no": "01",
+          "train": "V4",
+          "station": "二连",
+          "arrival": null,
+          "departure": "02:00",
+          "arrivalDay": 0,
+          "departureDay": 0,
+          "stay": null,
+          "mileage": 0
+        },
+        {
+          "no": "02",
+          "train": "V4",
+          "station": "朱日和",
+          "arrival": "04:07",
+          "departure": "04:09",
+          "arrivalDay": 0,
+          "departureDay": 0,
+          "stay": 2,
+          "mileage": 159
+        },
+        {
+          "no": "03",
+          "train": "V4",
+          "station": "集宁南",
+          "arrival": "06:37",
+          "departure": "06:55",
+          "arrivalDay": 0,
+          "departureDay": 0,
+          "stay": 18,
+          "mileage": 333
+        },
+        {
+          "no": "04",
+          "train": "V4",
+          "station": "张家口",
+          "arrival": "11:01",
+          "departure": "11:07",
+          "arrivalDay": 0,
+          "departureDay": 0,
+          "stay": 6,
+          "mileage": 638
+        },
+        {
+          "no": "05",
+          "train": "V4",
+          "station": "北京",
+          "arrival": "14:35",
+          "departure": null,
+          "arrivalDay": 0,
+          "departureDay": 0,
+          "stay": null,
+          "mileage": 835
+        }
+      ]
+    },
+    {
+      "train": "V24",
+      "schedule": {
+        "startDate": "2026-11-25",
+        "endDate": "2027-06-15",
+        "rule": {
+          "period": 7,
+          "mask": 4
+        }
+      },
+      "stops": [
+        {
+          "no": "01",
+          "train": "V24",
+          "station": "二连",
+          "arrival": null,
+          "departure": "02:00",
+          "arrivalDay": 0,
+          "departureDay": 0,
+          "stay": null,
+          "mileage": 0
+        },
+        {
+          "no": "02",
+          "train": "V24",
+          "station": "朱日和",
+          "arrival": "04:07",
+          "departure": "04:09",
+          "arrivalDay": 0,
+          "departureDay": 0,
+          "stay": 2,
+          "mileage": 159
+        },
+        {
+          "no": "03",
+          "train": "V24",
+          "station": "集宁南",
+          "arrival": "06:37",
+          "departure": "06:55",
+          "arrivalDay": 0,
+          "departureDay": 0,
+          "stay": 18,
+          "mileage": 333
+        },
+        {
+          "no": "04",
+          "train": "V24",
+          "station": "张家口",
+          "arrival": "11:01",
+          "departure": "11:07",
+          "arrivalDay": 0,
+          "departureDay": 0,
+          "stay": 6,
+          "mileage": 638
+        },
+        {
+          "no": "05",
+          "train": "V24",
+          "station": "北京",
+          "arrival": "14:35",
+          "departure": null,
+          "arrivalDay": 0,
+          "departureDay": 0,
+          "stay": null,
+          "mileage": 835
+        }
+      ]
+    }
+  ]
+}

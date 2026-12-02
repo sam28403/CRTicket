@@ -22,7 +22,7 @@
 | `.gitattributes`                             | Git 对文本和换行符等文件属性的设置。                             |
 | `.gitignore`                                 | 排除依赖、构建结果、数据库和本地环境文件等。                     |
 | `LICENSE`                                    | 项目许可证。                                                     |
-| `SECURITY.md`                                | 安全问题报告指引。                                               |
+| `SECURITY.md`                                | 安全修复记录和生产部署说明。                                     |
 | `README.md`                                  | 项目简介、快速启动和详细文档入口。                   |
 | `scripts/run-full.js`                        | 同时启动 Vite 前端与 Express 后端的开发／预览进程管理脚本。      |
 | `.github/workflows/deploy-to-pages-repo.yml` | GitHub Actions 的 Pages 部署工作流。                             |
@@ -42,10 +42,11 @@
 | `src/station_name.js`                                                | 车站名称和电报码等车站主数据。                                                   |
 | `src/stores/user.js`                                                 | Pinia 用户状态。                                                                 |
 | `src/config/deploy.js`                                               | 读取部署目标和 API 地址等部署配置。                                              |
-| `src/views/MainView.vue`                                             | 车票生成首页和表单。                                                             |
+| `src/views/HomeView.vue`                                             | 展示首页，包含应用功能和静态演示。                                               |
+| `src/views/MainView.vue`                                             | 车票制作页、车票表单和更新日志入口。                                             |
 | `src/views/Monitor.vue`                                              | 余票查询、筛选、定时监控和提醒页面。                                             |
 | `src/views/TrainQuery.vue`                                           | 车次经停、时间和里程查询页面，结果下方展示途经站点线路图。                       |
-| `src/views/TrainList.vue`                                            | 路路通离线车次列表，支持按日期筛选、排序和跳转经停详情。                         |
+| `src/views/TrainList.vue`                                            | 路路通与老中铁路离线车次列表，支持按日期筛选、排序和跳转经停详情。               |
 | `src/views/Station.Vue`                                              | 当天车站大屏，提供全部信息、出发与到达标签，以及当前时间定位。                   |
 | `src/views/HistoryView.vue`                                          | 已保存车票历史及记录操作页面。                                                   |
 | `src/views/Login.vue`                                                | 登录页面。                                                                       |
@@ -76,7 +77,7 @@
 | `src/utils/trainTime.js`                                             | 车次经停时间和跨日展示工具。                                                     |
 | `src/utils/trainQueryDate.js`                                        | 车次查询日期范围及格式处理。                                                     |
 | `src/utils/trainDisplay.js`                                          | 去除离线方案后缀，统一车次页面及导出文档的显示名称。                             |
-| `src/utils/stationBoard.js`                                          | 大屏标签字段、到发时刻排序、北京时间及当前车次索引。                             |
+| `src/utils/stationBoard.js`                                          | 大屏标签字段、到发时刻排序、车站当地时间及当前车次索引。                         |
 | `src/utils/stationNavigation.js`                                     | 车站与车次跳转，保留列车始发日期及完整离线记录号。                               |
 | `src/utils/stationBoard.test.js`、`stationNavigation.test.js`        | 大屏日期、排序、可选字段、时间定位及跨日／双车次跳转测试。                       |
 | `src/utils/trainInfoPdf.js`                                          | 车次经停信息 PDF 排版与导出。                                                    |
@@ -100,6 +101,8 @@
 | `server/security.js`                                    | 请求来源、跨域和安全响应头等服务端安全配置。                                         |
 | `server/security.test.js`                               | 服务端安全配置测试。                                                                 |
 | `server/db/db.js`                                       | SQLite 数据库连接、初始化和共享数据库设置。                                          |
+| `server/db/llt-offline.json`                            | 路路通离线补录车次。                                                                |
+| `server/db/lcr-offline.json`                            | 老中铁路离线时刻表快照。                                                           |
 | `server/db/ticketQueries.js`                            | 添加车票与导入备份共用的车票插入 SQL。                                               |
 | `server/db/train.db`                                    | 本地运行生成的 SQLite 数据库文件，包含用户和车票记录；被 `.gitignore` 忽略。         |
 | `server/routes/user.js`                                 | 注册、登录、用户资料和账户相关 API。                                                 |
@@ -112,7 +115,7 @@
 | `server/routes/lltskb.test.js`                          | 路路通数据处理测试。                                                                 |
 | `server/routes/lltTrains.js`                            | 离线车次列表和详情 API，按生效日期及循环开行规则筛选。                               |
 | `server/routes/lltTrains.test.js`                       | 离线日期筛选、车次排序和详情接口测试。                                               |
-| `server/routes/trainInfo.js`                            | 车次信息 API，组合 12306 与路路通查询结果。                                          |
+| `server/routes/trainInfo.js`                            | 在线车次信息 API，组合 12306、路路通与老中铁路查询结果。                            |
 | `server/routes/trainClock.js`                           | 车次信息与离线车次列表共用的时刻转分钟工具。                                         |
 | `server/routes/trainInfo.test.js`                       | 车次信息路由测试。                                                                   |
 | `server/routes/station.js`                              | 当天车站查询 API、输入校验、数据源降级、缓存与并发请求合并。                         |
@@ -154,12 +157,20 @@
 
 > 站名、坐标、地图和这些 JSON 文件属于数据资源；修改前应确认数据来源和用途，避免无关的批量重写。
 
+### 路路通离线补录
+
+手动补录维护在 [`server/db/llt-offline.json`](../server/db/llt-offline.json)，沿用老中铁路离线快照的 JSON 结构。每笔车次记录包含开行区间、循环规则和逐站数据。时刻使用北京时间，到发跨日数以始发日为第 0 天，累计里程从始发站起算。
+
+`schedule.startDate` 和 `schedule.endDate` 均包含在有效期内。循环规则的第 0 位对应 `startDate`，后续各位按日期顺延。V4 和 V24 的有效期从星期三开始，周期为 7 天，星期一和星期五分别对应掩码 32 和 4。两车各站里程取 20261205 版 V3 的总里程减去对应站点在 V3 上的累计里程。时刻与开行日期见[使用手册](user-guide.md#补录车次-v4-和-v24)。
+
+服务成功解析任一路路通数据包后，按完整车次号合并快照中的缺失记录。上游包有同名记录时采用包内记录，包刷新后仍会合并缺失记录。部署更新后的快照时重启后端服务。
+
 ### 代码维护约定
 
 - 重复的数据处理和导出逻辑优先放入现有工具文件复用；车票字段顺序统一在
   `src/utils/ticketFields.js` 中维护，数据库写入与备份比较使用相同顺序。
 - 二维码的尺寸、边距和颜色统一由 `src/utils/ticketShared.js` 提供，页面保留各自的生成与错误处理流程。
-- 前端备份比较仍用 `||` 拼接，后端仍用 JSON 数组序列化；各处默认值、空值处理和备份格式保持原有规则。
+- 前端和后端均按共用车票字段顺序生成 JSON 数组指纹，用于识别重复车票。
 - 过长的组件属性、参数列表、对象和条件表达式分行书写，保留中文文案、模板文本空白和样式值。
 - 整理代码不改变功能、界面、API 路径或数据库结构；不要批量重写站点、坐标、JSON 和地图数据。
 

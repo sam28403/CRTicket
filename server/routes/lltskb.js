@@ -1,4 +1,5 @@
 import yauzl from 'yauzl'
+import supplement from '../db/llt-offline.json' with { type: 'json' }
 import { applyLltTrainSegments } from './lltTrainSegments.js'
 
 const base = 'http://down.lltskb.com'
@@ -234,6 +235,9 @@ export function createLltLoader(fetchImpl = fetch) {
             if (next.version !== version) throw new Error('路路通正在更新数据，请稍后重试')
             cached = next
           }
+        }
+        for (const item of supplement.trains) {
+          if (!cached.trains.has(item.train)) cached.trains.set(item.train, item)
         }
         refreshAt = Date.now() + 3600000
         return cached

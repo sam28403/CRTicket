@@ -67,14 +67,16 @@ npm run dev:full
 - [Wiki 使用手册](https://github.com/sam28403/CRTicket/wiki/User-Guide)
 - [Wiki 常见问题](https://github.com/sam28403/CRTicket/wiki/FAQ)
 - [余票监控的车次筛选](docs/user-guide.md#余票监控的车次筛选)
+- [路路通离线车次](docs/user-guide.md#路路通离线车次)
 - [老中铁路时刻表与时区显示](docs/lcr-timetable.md)
 - [构建与部署](docs/deployment.md)
 - [开发与项目结构](docs/development.md)
 - [更新日志维护](docs/changelog.md)
+- [普速票价计算器](docs/price-calculator.md)
 - [历史记录备份互通](docs/backup-compatibility.md)
 - [地图数据与坐标维护](docs/map-maintenance.md)
 - [贡献指南](docs/contributing.md)
-- [安全问题报告](SECURITY.md)
+- [安全修复记录与部署说明](SECURITY.md)
 
 ## 许可证
 
