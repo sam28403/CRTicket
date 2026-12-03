@@ -1,8 +1,9 @@
 import express from 'express'
 import stationData from '../../src/station_name.js'
 import { rateLimit } from '../security.js'
-import { parseSeats } from './leftTicketSeats.js'
+import { parseSeatDetails, parseSeats, seatLabelOverrides } from './leftTicketSeats.js'
 import { queryLeftTicketData } from './leftTicketClient.js'
+import { actualBerthFaresBySeat, actualFaresBySeat } from './ticketFares.js'
 
 const stationCodes = new Set(stationData.split('@').filter(Boolean).map(row => row.split('|')[2]))
 
@@ -15,12 +16,17 @@ export function parseTrains(data) {
     if (typeof row !== 'string') throw new Error('12306 返回了无法识别的车次数据')
     const fields = row.split('|')
     if (fields.length < 33 || !fields[2] || !fields[3]) throw new Error('12306 返回的车次字段不完整')
+    const details = parseSeatDetails(fields)
+    const seats = parseSeats(fields, details)
     return {
       id: `${fields[2]}-${fields[6]}-${fields[7]}`, train: fields[3],
       from: data.map[fields[6]] || fields[6], to: data.map[fields[7]] || fields[7],
       departure: fields[8], arrival: fields[9], duration: fields[10],
       canBuy: fields[11] === 'Y', status: fields[1].replace(/<[^>]*>/g, ''),
-      seats: parseSeats(fields),
+      seats,
+      seatLabels: seatLabelOverrides(fields),
+      fares: actualFaresBySeat(details, seats),
+      berthFares: actualBerthFaresBySeat(fields, seats),
     }
   })
 }

@@ -1,6 +1,11 @@
 <script setup>
-import { computed } from 'vue'
-import { hasAvailableSeat as hasTicket, hasPlentyOfSeats as hasPlenty, isKnownSeat } from '@/utils/seatAvailability.js'
+import { computed, nextTick, ref, watch } from 'vue'
+import {
+  hasAvailableSeat as hasTicket,
+  hasPlentyOfSeats as hasPlenty,
+  isKnownSeat,
+  otherSeatLabels,
+} from '@/utils/seatAvailability.js'
 
 const props = defineProps({
   train: {
@@ -14,6 +19,11 @@ const props = defineProps({
   showSeatSource: { type: Boolean, default: true },
 })
 
+const seatGrid = ref(null)
+const expandedSeats = ref(new Set())
+const fullRowSeats = ref(new Set())
+const layoutAnimations = []
+
 const trainParts = computed(() => {
   const match = props.train.train.match(/^([A-Za-z]+)(.*)$/)
   return match
@@ -21,12 +31,20 @@ const trainParts = computed(() => {
     : { prefix: '', number: props.train.train }
 })
 
-const seats = computed(() =>
-  props.columns.filter(([key]) => {
-    const value = props.train.seats[key]
-    return isKnownSeat(value)
+const seats = computed(() => {
+  const namedOtherSeats = Object.entries(otherSeatLabels)
+    .filter(([key]) => isKnownSeat(props.train.seats[key]))
+  const columns = props.columns.flatMap(([key, label]) => {
+    if (key === 'other' && namedOtherSeats.length) return namedOtherSeats
+    return isKnownSeat(props.train.seats[key]) ? [[key, props.train.seatLabels?.[key] ?? label]] : []
   })
-)
+  return columns.map(([key, label]) => ({
+    key,
+    label,
+    count: props.train.seats[key],
+    prices: props.showSeatSource ? seatPrices(key) : [],
+  }))
+})
 
 const borderClass = computed(() => {
   const knownSeats = props.columns
@@ -62,6 +80,101 @@ function countClass(value) {
   if (/^\d+$/.test(value) && Number(value) > 0) return 'limited'
   return value === '无' || value === '0' ? 'sold-out' : 'unknown'
 }
+
+const berthLabels = { 3: '上', 2: '中', 1: '下' }
+
+function seatPrices(key) {
+  const berths = props.train.berthFares?.[key]
+  if (berths?.length) {
+    return berths.map(({ level, price }) => ({ price, berth: berthLabels[level] }))
+  }
+  const fares = props.train.fares?.[key]
+  if (Array.isArray(fares)) return fares.map(price => ({ price }))
+  return typeof fares === 'number' ? [{ price: fares }] : []
+}
+
+function priceText(prices) {
+  return prices.map(({ price, berth }) => `￥${price}${berth ?? ''}`).join('/')
+}
+
+function countTitle(count) {
+  if (!props.showSeatSource) return undefined
+  return count === '>20' || count === '有' ? '官网未提供可解析的数量' : '官网返回数量'
+}
+
+function updateFullRows() {
+  const grid = seatGrid.value
+  const fullRows = new Set()
+  const columns = grid && expandedSeats.value.size
+    ? getComputedStyle(grid).gridTemplateColumns.split(' ')
+    : []
+  if (columns.length > 1) {
+    const columnWidth = Number.parseFloat(columns[0])
+    for (const price of grid.querySelectorAll('.seat-price')) {
+      const item = price.parentElement
+      const labelWidth = item.querySelector('.seat-label').getBoundingClientRect().width
+      const gap = Number.parseFloat(getComputedStyle(item).columnGap)
+      const priceWidth = [...price.children].reduce((width, part) => width + part.getBoundingClientRect().width, 0)
+      if (labelWidth + gap + priceWidth > columnWidth) fullRows.add(item.dataset.seatKey)
+    }
+  }
+  fullRowSeats.value = fullRows
+}
+
+watch(seats, updateFullRows, { flush: 'post' })
+watch([seatGrid, () => expandedSeats.value.size > 0], ([grid, hasExpandedSeats], _, onCleanup) => {
+  if (!grid || !hasExpandedSeats || typeof ResizeObserver === 'undefined') return
+  let width = grid.getBoundingClientRect().width
+  let frame
+  const observer = new ResizeObserver(([entry]) => {
+    if (entry.contentRect.width === width) return
+    width = entry.contentRect.width
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(updateFullRows)
+  })
+  observer.observe(grid)
+  onCleanup(() => {
+    observer.disconnect()
+    cancelAnimationFrame(frame)
+  })
+}, { flush: 'post' })
+
+async function togglePrice(key) {
+  const grid = seatGrid.value
+  const animate = grid?.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const startHeight = animate ? grid.getBoundingClientRect().height : 0
+  const positions = animate ? [...grid.children].map(item => [item, item.getBoundingClientRect()]) : []
+  for (const animation of layoutAnimations.splice(0)) animation.cancel()
+
+  if (expandedSeats.value.has(key)) expandedSeats.value.delete(key)
+  else expandedSeats.value.add(key)
+
+  await nextTick()
+  updateFullRows()
+  if (!animate) return
+  await nextTick()
+  if (seatGrid.value !== grid) return
+
+  const timing = { duration: 220, easing: 'ease-out' }
+  const endHeight = grid.getBoundingClientRect().height
+  if (startHeight !== endHeight) {
+    layoutAnimations.push(grid.animate([
+      { height: `${startHeight}px`, overflow: 'clip' },
+      { height: `${endHeight}px`, overflow: 'clip' },
+    ], timing))
+  }
+  for (const [item, start] of positions) {
+    const end = item.getBoundingClientRect()
+    const x = start.left - end.left
+    const y = start.top - end.top
+    if (x || y) {
+      layoutAnimations.push(item.animate([
+        { transform: `translate(${x}px, ${y}px)` },
+        { transform: 'none' },
+      ], timing))
+    }
+  }
+}
 </script>
 
 <template>
@@ -90,16 +203,35 @@ function countClass(value) {
       </div>
     </div>
 
-    <div v-if="seats.length" class="seat-grid">
-      <div v-for="[key, label] in seats" :key="key" class="seat-item">
-        <span>{{ label }}</span>
-        <span
-          :class="countClass(train.seats[key])"
-          :title="!showSeatSource ? undefined : train.seats[key] === '>20' || train.seats[key] === '有'
-            ? '官网未提供可解析的数量'
-            : '官网返回数量'"
+    <div v-if="seats.length" ref="seatGrid" class="seat-grid">
+      <div
+        v-for="{ key, label, count, prices } in seats"
+        :key="key"
+        class="seat-item"
+        :class="{ 'seat-full-row': fullRowSeats.has(key) }"
+        :data-seat-key="key"
+      >
+        <span class="seat-label">{{ label }}</span>
+        <button
+          v-if="prices.length"
+          type="button"
+          class="seat-value seat-toggle"
+          :class="[countClass(count), { 'seat-price': expandedSeats.has(key) }]"
+          :aria-label="`显示${label}票价`"
+          :aria-pressed="expandedSeats.has(key)"
+          :aria-description="expandedSeats.has(key) ? priceText(prices) : countText(count)"
+          :title="expandedSeats.has(key) ? countText(count) : priceText(prices)"
+          @click="togglePrice(key)"
         >
-          {{ countText(train.seats[key]) }}
+          <template v-if="expandedSeats.has(key)">
+            <span v-for="({ price, berth }, index) in prices" :key="index" class="price-part">
+              ￥{{ price }}<sup v-if="berth">{{ berth }}</sup>{{ index < prices.length - 1 ? '/' : '' }}
+            </span>
+          </template>
+          <template v-else>{{ countText(count) }}</template>
+        </button>
+        <span v-else class="seat-value" :class="countClass(count)" :title="countTitle(count)">
+          {{ countText(count) }}
         </span>
       </div>
     </div>
@@ -204,6 +336,7 @@ function countClass(value) {
 .seat-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
   gap: 2px 7%;
   margin-top: 12px;
 }
@@ -212,13 +345,72 @@ function countClass(value) {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 0 8px;
   font-size: 4.9cqw;
   line-height: 1.35;
 }
 
-.seat-item > :last-child {
+.seat-full-row {
+  grid-column: 1 / -1;
+}
+
+.seat-label {
+  flex: none;
+  max-inline-size: 100%;
+}
+
+.seat-value {
+  margin-inline-start: auto;
   white-space: nowrap;
+}
+
+.seat-toggle {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.seat-toggle:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+
+.seat-price {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-inline-size: 100%;
+  text-align: end;
+  white-space: normal;
+}
+
+.price-part {
+  display: inline-block;
+  white-space: nowrap;
+  animation: fare-in 180ms ease-out;
+}
+
+.price-part sup {
+  font-size: 0.68em;
+  line-height: 0;
+}
+
+@keyframes fare-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price-part {
+    animation: none;
+  }
 }
 
 .plenty {
@@ -260,7 +452,7 @@ function countClass(value) {
   }
 
   .seat-item {
-    gap: 4px;
+    column-gap: 4px;
     font-size: 12px;
   }
 

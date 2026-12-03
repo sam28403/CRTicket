@@ -53,7 +53,7 @@
 | `src/views/Register.vue`                                             | 注册页面。                                                                       |
 | `src/views/User.vue`                                                 | 用户资料、车票统计和运转地图页面。                                               |
 | `src/views/Debug.vue`                                                | 调试和诊断页面。                                                                 |
-| `src/components/LeftTicketCard.vue`                                  | 余票查询结果卡片。                                                               |
+| `src/components/LeftTicketCard.vue`                                  | 余票结果卡片，处理单席别票价切换和布局动画。                                     |
 | `src/components/AppBrand.vue`                                        | 登录、注册、历史记录和用户页面共用的品牌标题。                                   |
 | `src/components/ThemeSelect.vue`                                     | 外观主题选择控件。                                                               |
 | `src/components/TrainRouteMap.vue`                                   | 车次途经站点地图，支持线路居中、全画布拖动缩放和到发时间提示。                   |
@@ -64,7 +64,7 @@
 | `src/composables/useTicketShared.js`                                 | 车票和余票页面共用的车站搜索及表单逻辑。                                         |
 | `src/composables/useStationBoard.js`                                 | 车站查询、路由站名参数同步、系统时间与跨日刷新。                                 |
 | `src/utils/captcha.js`                                               | 验证码相关工具。                                                                 |
-| `src/utils/seatAvailability.js`                                      | 余票席别数量及状态解析工具。                                                     |
+| `src/utils/seatAvailability.js`                                      | 余票数量状态判断和“其他”席别的编码名称。                                         |
 | `src/utils/stations.js`                                              | 车站名称搜索和匹配工具。                                                         |
 | `src/utils/stationName.js`                                           | 站名空白归一化，以及前后端共用的自由输入校验。                                   |
 | `src/utils/maps/stationCoordinates.js`                               | 现役车站及别名的 WGS84 坐标、已核实旧站坐标，以及共用底图加载和显示过滤。        |
@@ -110,6 +110,7 @@
 | `server/routes/ticketValidation.js`                     | 车票输入数据校验规则。                                                               |
 | `server/routes/leftTicket.js`                           | 12306 余票查询 API 及官网查询流程。                                                  |
 | `server/routes/leftTicketSeats.js`                      | 余票席别字段解析和归一化。                                                           |
+| `server/routes/ticketFares.js`                          | 余票明细中的实际票价和分铺报价解析，也提供车票样本的票价解析。                         |
 | `server/routes/leftTicket.test.js`                      | 余票查询路由测试。                                                                   |
 | `server/routes/lltskb.js`                               | 路路通车次数据库获取、缓存和经停／里程查询。                                         |
 | `server/routes/lltskb.test.js`                          | 路路通数据处理测试。                                                                 |
@@ -156,6 +157,18 @@
 </details>
 
 > 站名、坐标、地图和这些 JSON 文件属于数据资源；修改前应确认数据来源和用途，避免无关的批量重写。
+
+### 余票监控的票价字段
+
+`GET /api/left-ticket` 在每条车次中返回 `seats`、`seatLabels`、`fares` 和 `berthFares`。手动查询与定时刷新共用此接口。票价只读取本次 12306 余票响应，监控链路无需额外请求公布票价接口。
+
+| 数据 | 解析和返回格式 |
+| --- | --- |
+| 席别与余票 | `seats` 按席别键返回数量字符串，`seatLabels` 补充一等软座和二等软座的显示名称。可识别的“其他”席别以原始编码作为独立键，`seats.other` 继续用于筛选和提醒。 |
+| 席别票价 | `fields[39]`（`yp_info_new`）每 10 位包含席别编码、5 位以角为单位的金额和 4 位余票编码。`fares` 按席别键返回去重、升序排列的元金额数组。 |
+| 分铺票价 | `fields[53]`（`bed_level_info`）每 7 位包含席别编码、铺位编码和 5 位以角为单位的金额。`berthFares` 按席别键返回 `{ level, price }` 数组，其中 `3`、`2`、`1` 依次表示上、中、下铺，`price` 以元计。卡片优先显示分铺报价。 |
+
+`fields[27]`（`yb_num`）的席别含义尚未确认。二等包座使用明细编码 `S`，归入二等座一栏。 [12306 查询页脚本](https://kyfw.12306.cn/otn/resources/merged/queryLeftTicket_end_js.js?scriptVersion=1.95066)
 
 ### 路路通离线补录
 

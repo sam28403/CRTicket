@@ -18,7 +18,7 @@ Android 客户端已独立维护，见 [CRTicket-Android](https://github.com/sam
 
 - 自定义车票信息和背景，导出 PNG 或 PDF。
 - 登录后保存、修改和下载历史车票，查看运转统计与地图。
-- 查询余票，按车站、时间、车次和席别筛选并定时监控。
+- 查询余票，按车站、时间、车次和席别筛选并定时监控，点击余票数量可查看该席别的实际票价。
 - 查询车次经停时刻、里程和线路图，浏览路路通离线车次列表。
 - 查看当天车站到发大屏和车站地图。
 - 支持亮色、暗色、高对比度主题，可自行部署运行。
@@ -67,6 +67,7 @@ npm run dev:full
 - [Wiki 使用手册](https://github.com/sam28403/CRTicket/wiki/User-Guide)
 - [Wiki 常见问题](https://github.com/sam28403/CRTicket/wiki/FAQ)
 - [余票监控的车次筛选](docs/user-guide.md#余票监控的车次筛选)
+- [余票监控的票价与席别](docs/user-guide.md#余票监控的票价与席别)
 - [路路通离线车次](docs/user-guide.md#路路通离线车次)
 - [老中铁路时刻表与时区显示](docs/lcr-timetable.md)
 - [构建与部署](docs/deployment.md)
