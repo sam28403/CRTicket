@@ -90,7 +90,6 @@ export function parseLltFiles(files) {
       const startDate = readLltDate(buffer, offset + 5)
       const endDate = readLltDate(buffer, offset + 9)
       const ruleIndex = readLltNumber(buffer, offset + 13)
-      if (startDate && endDate && startDate > endDate) throw new Error('路路通开行日期范围异常')
       if (ruleIndex && (!startDate || !rules[ruleIndex])) throw new Error('路路通开行规则索引异常')
       offset += 17
       if (!train || trains.has(train) || !count || offset + count * 7 > buffer.length) throw new Error('路路通车次索引异常')

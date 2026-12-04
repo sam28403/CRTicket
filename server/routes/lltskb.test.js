@@ -277,6 +277,37 @@ test('开行日期使用小端 128 进制，循环规则按零基索引关联', 
   assert.throws(() => parseLltFiles({ ...files, 't.rule': undefined }), /规则索引/)
 })
 
+test('单条车次开行日期倒置时保留时刻和里程，其余车次仍可按日期查询', async () => {
+  const files = fixture()
+  files['ver.txt'] = Buffer.from('20261212')
+  files['t.i'] = dictionary(['G1012', 'G1'])
+  const first = files['T0.dat']
+  const second = Buffer.from(first)
+  first.set([0x6c, 0x52, 0x54, 0x09, 0x6b, 0x52, 0x54, 0x09], 5)
+  second[1] = 1
+  second.set([0x6b, 0x52, 0x54, 0x09, 0x6c, 0x52, 0x54, 0x09], 5)
+  files['T0.dat'] = Buffer.concat([first, second])
+
+  const load = createLltLoader(async url => url.endsWith('android.ver')
+    ? new Response('{"version":{"data":"20261212"}}')
+    : new Response(await zipFiles(files)))
+  const database = await load()
+  assert.equal(database.version, '20261212')
+  const record = database.trains.get('G1012')
+  assert.equal(record.schedule.startDate, '2026-12-28')
+  assert.equal(record.schedule.endDate, '2026-12-27')
+  assert.equal(record.stops[0].departure, '20:00')
+  assert.equal(record.stops.at(-1).mileage, 1318)
+
+  for (const date of ['2026-12-27', '2026-12-28']) {
+    assert.deepEqual(findLltTrainCandidates(database, 'G1012', date), [])
+    const trains = listLltTrains(database, date).trains.map(row => row.train)
+    assert.ok(trains.includes('G1'))
+    assert.ok(!trains.includes('G1012'))
+    assert.deepEqual(listLltStation(database, '车站0', date).map(row => row.train), ['G1'])
+  }
+})
+
 test('主版本接口不可达时读取官方备用包，并缓存包内版本', async () => {
   const urls = []
   const load = createLltLoader(async url => {
