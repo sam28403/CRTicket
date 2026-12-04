@@ -24,6 +24,8 @@ const seats = [
   { label: '硬卧上铺', soft: false, berth: 6447 },
   { label: '软卧下铺', soft: true, berth: 11429 },
   { label: '软卧上铺', soft: true, berth: 10257 },
+  { label: '包厢硬卧上铺', soft: false, berth: 7033, compartment: true },
+  { label: '包厢硬卧下铺', soft: false, berth: 7619, compartment: true },
 ]
 
 export function getPriceTrainGrade(value) {
@@ -71,8 +73,9 @@ function rawFare(distance, minimum, rate) {
   return total
 }
 
-function componentFare(micros, newAir) {
-  const whole = Math.floor((micros + 500000) / 1000000)
+function componentFare(micros, newAir, compartment = false) {
+  const base = Math.floor((micros + 500000) / 1000000)
+  const whole = compartment ? Math.floor((base * 13 + 5) / 10) : base
   return newAir ? whole + Math.round(whole / 2) : whole
 }
 
@@ -93,14 +96,16 @@ export function calculateFareByGrade({ grade, air, distance }) {
   }
 
   const newAir = air === 'new'
-  const component = micros => componentFare(micros, newAir)
+  const component = (micros, compartment) => componentFare(micros, newAir, compartment)
   // 按历史含保险基数确定客票档位，最后再扣减保险；并非另收现行保险费。
   const insuranceJiao = Math.ceil(rawFare(distance, 20, 5861) / 5000000)
   const insuranceMicros = insuranceJiao * 100000
   const insuranceDeduction = Math.ceil(insuranceJiao / 5) / 2
   const speedFactor = { '普客': 0, '普快': 1, '快速': 2 }[grade]
   const speed = component(rawFare(distance, 100, 1172)) * speedFactor
-  const cooling = air === 'none' ? 0 : component(rawFare(distance, 20, 1465))
+  const cooling = air === 'none'
+    ? 0
+    : Math.max(newAir ? 2 : 1, component(rawFare(distance, 20, 1465)))
 
   return {
     grade,
@@ -108,7 +113,7 @@ export function calculateFareByGrade({ grade, air, distance }) {
     distance,
     fares: seats.map(seat => {
       const ticket = component(rawFare(distance, 20, seat.soft ? 11722 : 5861) + insuranceMicros)
-      const berth = seat.berth ? component(rawFare(distance, 400, seat.berth)) : 0
+      const berth = seat.berth ? component(rawFare(distance, 400, seat.berth), seat.compartment) : 0
       const ticketFee = ticket > 5 ? 1 : 0.5
       const waitingFee = !seat.soft && distance > 200 ? 1 : 0
       const berthFee = seat.berth ? 10 : 0

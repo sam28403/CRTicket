@@ -95,16 +95,17 @@ test('N、V 字头车次支持双车次查询，省略前缀时沿用首段类�
   }
 })
 
-test('省略类别前缀的沿途车次可以匹配，方案后缀只接受精确记录号', () => {
+test('普通车次号可匹配带后缀的沿途车次，完整方案号仍精确匹配', () => {
   const abbreviated = { train: 'G100/97', schedule: daily, stops }
-  const variant = { train: 'G100/G97B', schedule: daily, stops }
+  const variant = { train: 'G100B/97B', schedule: daily, stops }
   const database = { trains: new Map([
     [abbreviated.train, abbreviated], [variant.train, variant],
   ]) }
-  assert.deepEqual(findLltTrainCandidates(database, 'G97', '2026-10-08'), [abbreviated])
+  assert.deepEqual(findLltTrainCandidates(database, 'G97', '2026-10-08'), [abbreviated, variant])
   assert.deepEqual(findLltTrainCandidates(database, variant.train, '2026-10-08'), [variant])
-  database.trains.delete(abbreviated.train)
-  assert.deepEqual(findLltTrainCandidates(database, 'G97', '2026-10-08'), [])
+  for (const train of ['G9', 'G97B', 'G100/97B']) {
+    assert.deepEqual(findLltTrainCandidates(database, train, '2026-10-08'), [])
+  }
 })
 
 test('列表 HTTP 接口验证输入、返回摘要并报告数据源故障', async () => {
@@ -166,12 +167,54 @@ test('列表 HTTP 接口验证输入、返回摘要并报告数据源故障', as
       assert.equal(body.train, 'G100/G97')
       assert.deepEqual(body.stops, stops)
     }
-    const ambiguous = await fetch(`${base}/aliases/detail?train=G97&date=2026-10-09`)
-    assert.equal(ambiguous.status, 409)
-    assert.match((await ambiguous.json()).message, /选择完整车次/)
+    const multiple = await fetch(`${base}/aliases/detail?train=G97&date=2026-10-09`)
+    assert.equal(multiple.status, 200)
+    const matches = await multiple.json()
+    assert.deepEqual([matches.train, ...matches.alternatives.map(item => item.train)], ['G100/G97', 'G102/G97'])
     const exactRecord = await fetch(`${base}/aliases/detail?train=G100%2FG97&date=2026-10-09`)
     assert.equal(exactRecord.status, 200)
     assert.deepEqual((await exactRecord.json()).stops, stops)
+  } finally {
+    await new Promise(resolve => server.close(resolve))
+  }
+})
+
+test('按始发日找到接替旧记录的 G3B，车次列表与手动查询返回相同时刻', async () => {
+  const direct = [
+    { station: '北京南', departure: '09:20', departureDay: 0, mileage: 0 },
+    { station: '上海虹桥', arrival: '13:28', arrivalDay: 0, mileage: 1318 },
+  ]
+  const database = { version: '20261212', trains: new Map([
+    ['G3', {
+      train: 'G3', stops,
+      schedule: { startDate: '2026-01-26', endDate: '2026-12-27', rule: null },
+    }],
+    ['G3B', {
+      train: 'G3B', stops: direct,
+      schedule: { startDate: '2026-12-28', endDate: '2080-12-31', rule: null },
+    }],
+  ]) }
+  assert.equal(findLltTrainCandidates(database, 'G3', '2026-12-27')[0].train, 'G3')
+  assert.deepEqual(findLltTrainCandidates(database, 'G3B', '2026-12-27'), [])
+
+  const app = express()
+  app.use(createLltTrainsRouter(async () => database, async () => ({ trains: new Map() })))
+  const server = app.listen(0, '127.0.0.1')
+  await new Promise(resolve => server.once('listening', resolve))
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`
+    const date = '2026-12-31'
+    const list = await (await fetch(`${base}/?date=${date}`)).json()
+    assert.deepEqual(list.trains.map(row => row.train), ['G3B'])
+    const readDetail = async train => {
+      const response = await fetch(`${base}/detail?date=${date}&train=${train}`)
+      assert.equal(response.status, 200)
+      return response.json()
+    }
+    const manual = await readDetail('G3')
+    assert.equal(manual.train, 'G3B')
+    assert.deepEqual(manual.stops, direct)
+    assert.deepEqual(manual, await readDetail(list.trains[0].train))
   } finally {
     await new Promise(resolve => server.close(resolve))
   }

@@ -85,15 +85,8 @@ h2 {
 
 .fare-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-}
-
-.fare-note {
-  margin: 16px 0 0;
-  color: var(--el-text-color-secondary);
-  font-size: 13px;
-  line-height: 1.6;
 }
 
 .fare-card {
@@ -131,10 +124,6 @@ h2 {
 @media (max-width: 1100px) {
   .price-form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .fare-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

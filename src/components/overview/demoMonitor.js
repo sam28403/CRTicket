@@ -16,8 +16,8 @@ export const monitorTrains = [
     seats: { hardSeat: '无', hardSleeper: '无', softSleeper: '无', standing: '无' },
   },
   {
-    id: 'demo-d7-limited', train: 'D7', from: '北京', to: '上海',
-    departure: '19:18', arrival: '07:25', duration: '12:07', canBuy: true,
+    id: 'demo-d307-limited', train: 'D307', from: '北京', to: '上海',
+    departure: '19:18', arrival: '07:32', duration: '12:14', canBuy: true,
     seats: { second: '10', secondSleeper: '10', firstSleeper: '10', standing: '25' },
   },
   {
@@ -26,8 +26,8 @@ export const monitorTrains = [
     seats: { hardSeat: '无', hardSleeper: '无', softSleeper: '无', standing: '100' },
   },
   {
-    id: 'demo-d5-plenty', train: 'D5', from: '北京', to: '上海',
-    departure: '21:21', arrival: '09:27', duration: '12:06', canBuy: true,
+    id: 'demo-d305-plenty', train: 'D305', from: '北京', to: '上海',
+    departure: '21:21', arrival: '09:32', duration: '12:11', canBuy: true,
     seats: { second: '>20', secondSleeper: '>20', firstSleeper: '>20', standing: '60' },
   },
 ]

@@ -98,9 +98,6 @@ function calculate() {
         </div>
         <el-empty v-else description="输入车次和里程后计算参考票价" :image-size="100" />
       </el-card>
-      <p class="fare-note">
-        暂不支持查询快慢列车与青藏线上浮票价的车次。
-      </p>
     </main>
   </div>
 </template>

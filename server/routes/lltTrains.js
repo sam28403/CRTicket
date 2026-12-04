@@ -3,6 +3,7 @@ import { rateLimit } from '../security.js'
 import { loadLltDatabase } from './lltskb.js'
 import { clockMinutes } from './trainClock.js'
 import { loadLcrOfflineDatabase } from '../db/lcrOffline.js'
+import { matchingTrainRecord } from '../../src/utils/trainQueryRecord.js'
 import { internationalDomesticRecords, internationalQueryCode, internationalTrainDetail } from './internationalTrain.js'
 
 const dayMs = 86400000
@@ -77,15 +78,10 @@ export function listLltTrains(database, date) {
 export function findLltTrainCandidates(database, train, date) {
   const exact = database.trains.get(train)
   if (exact && runsOnDate(exact.schedule, date)) return [exact]
-  // 完整记录号和方案后缀仍须精确匹配，单车次才按沿途车次号查找。
+  // 完整记录号仍须精确匹配。普通车次号可查找当日开行的方案及沿途车次。
   if (!/^[A-Z]?\d{1,5}$/.test(train)) return []
-  return [...database.trains.values()].filter(item => {
-    if (!runsOnDate(item.schedule, date)) return false
-    if (!/^[A-Z]?\d+(?:\/[A-Z]?\d+)+$/.test(item.train)) return false
-    const parts = item.train.split('/')
-    const prefix = parts[0].match(/^[A-Z]/)?.[0] || ''
-    return parts.some(part => (/^\d/.test(part) ? `${prefix}${part}` : part) === train)
-  })
+  return [...database.trains.values()].filter(item =>
+    runsOnDate(item.schedule, date) && matchingTrainRecord(train, item.train))
 }
 
 export function findInternationalDomesticRecord(database, records, date) {
@@ -152,18 +148,16 @@ export function createLltTrainsRouter(loadDatabase = loadLltDatabase, loadLcr = 
         : null
       const candidates = scheduledRecord ? [scheduledRecord]
         : llt.value ? findLltTrainCandidates(llt.value, train, date) : []
-      if (candidates.length > 1) {
-        return res.status(409).json({
-          success: false,
-          message: '该日期存在多个同名车次，请从车次列表选择完整车次',
-        })
-      }
-      if (!candidates.length && alternatives.length) {
-        const [primary, ...remaining] = alternatives
-        return res.json({ success: true, ...primary, alternatives: remaining })
-      }
-      if (!candidates.length && lcr.status === 'rejected') throw lcr.reason
-      res.json({ success: true, ...offlineTrainDetail(candidates[0], train, date, llt.value, 'llt'), alternatives })
+      const [primary, ...remaining] = [
+        ...candidates.map(item => offlineTrainDetail(item, train, date, llt.value, 'llt')),
+        ...alternatives,
+      ]
+      if (!primary && lcr.status === 'rejected') throw lcr.reason
+      res.json({
+        success: true,
+        ...(primary ?? offlineTrainDetail(null, train, date, llt.value, 'llt')),
+        alternatives: remaining,
+      })
     } catch (error) {
       res.status(502).json({
         success: false,

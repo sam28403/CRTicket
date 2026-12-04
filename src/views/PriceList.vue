@@ -12,7 +12,10 @@ const pageSize = ref(50)
 const maxDistance = 5000
 const compactTable = useMediaQuery('(max-width: 600px)')
 const columns = calculateFareByGrade({ grade: '快速', air: 'new', distance: 1 })
-  .fares.map(fare => fare.seat)
+  .fares.map(({ seat }) => ({
+    label: seat,
+    compactLabel: seat.replace('包厢', '包厢\n').replace('卧', '卧\n'),
+  }))
 const rows = computed(() => {
   const start = (page.value - 1) * pageSize.value + 1
   const end = Math.min(start + pageSize.value - 1, maxDistance)
@@ -77,14 +80,14 @@ watch([grade, air, pageSize], () => { page.value = 1 }, { flush: 'sync' })
             </template>
           </el-table-column>
           <el-table-column
-              v-for="(seat, index) in columns"
-              :key="seat"
-              :label="seat"
-              :min-width="compactTable ? 1 : 120"
+              v-for="({ label, compactLabel }, index) in columns"
+              :key="label"
+              :label="label"
+              :min-width="compactTable ? 1 : 96"
               align="center"
           >
             <template #header>
-              <span class="column-heading">{{ compactTable ? seat.replace('卧', '卧\n') : seat }}</span>
+              <span class="column-heading">{{ compactTable ? compactLabel : label }}</span>
             </template>
             <template #default="{ row }">{{ row.fares[index].price.toFixed(1) }}</template>
           </el-table-column>
@@ -103,7 +106,6 @@ watch([grade, air, pageSize], () => { page.value = 1 }, { flush: 'sync' })
           />
         </div>
       </el-card>
-      <p class="fare-note">不适用快慢列车与青藏线上浮票价的车次。</p>
     </main>
   </div>
 </template>
@@ -141,11 +143,11 @@ watch([grade, air, pageSize], () => { page.value = 1 }, { flush: 'sync' })
 
 @media (max-width: 600px) {
   .price-results :deep(.el-card__body) {
-    padding: 12px 8px;
+    padding: 12px 2px;
   }
 
   .price-list-table {
-    font-size: clamp(9px, 2.6vw, 12px);
+    font-size: clamp(8px, 2.4vw, 12px);
     font-variant-numeric: tabular-nums;
   }
 

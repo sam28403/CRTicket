@@ -17,17 +17,14 @@ const departureOptions = ['北京南', '北京', '北京丰台']
 const arrivalOptions = ['上海虹桥', '上海', '上海松江', '上海南']
 const timeRange = ref([0, 24])
 const trainFilter = ref('')
-const seats = ref([])
 const onlyAvailable = ref(false)
 const timeMarks = { 0: '0点', 6: '6点', 12: '12点', 18: '18点', 24: '24点' }
 const formatHour = value => `${String(value).padStart(2, '0')}:00`
-const visibleColumns = computed(() => monitorColumns.filter(([key]) =>
-  !seats.value.length || seats.value.includes(key)))
 const filtered = computed(() => monitorTrains.filter(row => {
   const matchesStations = (!departures.value.length || departures.value.includes(row.from))
     && (!arrivals.value.length || arrivals.value.includes(row.to))
   const matchesTrain = !trainFilter.value || row.train.includes(trainFilter.value.trim().toUpperCase())
-  const hasTicket = visibleColumns.value.some(([key]) => hasAvailableSeat(row.seats[key]))
+  const hasTicket = monitorColumns.some(([key]) => hasAvailableSeat(row.seats[key]))
   return matchesStations && matchesTrain && matchesDepartureTime(row.departure, timeRange.value)
     && (!onlyAvailable.value || hasTicket)
 }).slice(0, 4))
@@ -112,8 +109,8 @@ onBeforeUnmount(() => window.clearInterval(timer))
         <h3>查询结果</h3>
         <div class="filters" inert>
           <el-input v-model="trainFilter" placeholder="筛选车次" aria-label="筛选车次" clearable />
-          <el-select v-model="seats" multiple clearable collapse-tags placeholder="全部席别" aria-label="筛选席别">
-            <el-option v-for="[key, label] in monitorColumns" :key="key" :label="label" :value="key" />
+          <el-select model-value="under-200" aria-label="车种筛选">
+            <el-option label="200 km/h以下" value="under-200" />
           </el-select>
           <el-checkbox v-model="onlyAvailable">仅看有票</el-checkbox>
         </div>
@@ -123,7 +120,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
           v-for="row in filtered"
           :key="row.id"
           :train="row"
-          :columns="visibleColumns"
+          :columns="monitorColumns"
           :show-seat-source="false"
         />
       </div>
