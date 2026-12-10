@@ -191,7 +191,7 @@
         </el-form-item>
 
       </el-form>
-      <h3 style="font-family: Consolas, 'Courier New', monospace">Version 261205</h3>
+      <h3 style="font-family: Consolas, 'Courier New', monospace">Version 261213</h3>
       <h3 style="font-family: Consolas, 'Courier New', monospace">Station Version 10121</h3>
 
       <div class="home-tools">

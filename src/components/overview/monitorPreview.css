@@ -79,7 +79,7 @@ h3 { margin: 0; font-size: 20px; font-weight: 500; }
 .results { margin-top: 28px; }
 .result-header { justify-content: space-between; margin-bottom: 20px; }
 .filters { flex: 1; justify-content: flex-end; }
-.filters .el-input, .filters .el-select { width: 180px; }
+.filters .el-input { width: 180px; }
 .ticket-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -121,7 +121,7 @@ h3 { margin: 0; font-size: 20px; font-weight: 500; }
   .time-filter-row { grid-template-columns: auto 1fr; }
   .time-filter-row :deep(.el-slider) { grid-column: 1 / -1; }
   .filters { flex-basis: 100%; justify-content: flex-start; }
-  .filters .el-input, .filters .el-select { width: 100%; }
+  .filters .el-input { width: 100%; }
   .ticket-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {

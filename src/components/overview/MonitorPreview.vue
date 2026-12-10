@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import LeftTicketCard from '@/components/LeftTicketCard.vue'
+import TrainTypeSwitches from '@/components/TrainTypeSwitches.vue'
 import { hasAvailableSeat } from '@/utils/seatAvailability.js'
 import { matchesDepartureTime } from '@/utils/trainTime.js'
 import { monitorColumns, monitorTrains } from './demoMonitor.js'
@@ -109,9 +110,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
         <h3>查询结果</h3>
         <div class="filters" inert>
           <el-input v-model="trainFilter" placeholder="筛选车次" aria-label="筛选车次" clearable />
-          <el-select model-value="under-200" aria-label="车种筛选">
-            <el-option label="200 km/h以下" value="under-200" />
-          </el-select>
+          <TrainTypeSwitches ordinary />
           <el-checkbox v-model="onlyAvailable">仅看有票</el-checkbox>
         </div>
       </div>

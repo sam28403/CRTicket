@@ -8,9 +8,10 @@ import api from '@/api.js'
 import { hasAvailableSeat as available } from '@/utils/seatAvailability.js'
 import { matchesDepartureTime } from '@/utils/trainTime.js'
 import LeftTicketCard from '@/components/LeftTicketCard.vue'
+import TrainTypeSwitches from '@/components/TrainTypeSwitches.vue'
 import { queryStationSearch, stations } from '@/composables/useTicketShared.js'
 import { getTrainNumberError } from '@/utils/ticketShared.js'
-import { isOrdinaryTrain, trainTypeLabels } from '@/utils/trainTypeRules.js'
+import { isOrdinaryTrain } from '@/utils/trainTypeRules.js'
 
 const today = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10)
 
@@ -130,12 +131,6 @@ function disabledDate(value) {
     .toISOString()
     .slice(0, 10)
   return key < today() || key > end
-}
-
-function selectTrainType(type, enabled) {
-  if (!enabled) return
-  if (type === 'highSpeed') ordinaryOnly.value = false
-  if (type === 'ordinary') highSpeedOnly.value = false
 }
 
 function swapStations() {
@@ -556,20 +551,7 @@ onBeforeUnmount(stop)
                 :value="key"
               />
             </el-select>
-            <div class="train-type-switches" aria-label="车种筛选">
-              <span>{{ trainTypeLabels.highSpeed }}</span>
-              <el-switch
-                v-model="highSpeedOnly"
-                :aria-label="`仅显示${trainTypeLabels.highSpeed}`"
-                @change="selectTrainType('highSpeed', $event)"
-              />
-              <span>{{ trainTypeLabels.ordinary }}</span>
-              <el-switch
-                v-model="ordinaryOnly"
-                :aria-label="`仅显示${trainTypeLabels.ordinary}`"
-                @change="selectTrainType('ordinary', $event)"
-              />
-            </div>
+            <TrainTypeSwitches v-model:high-speed="highSpeedOnly" v-model:ordinary="ordinaryOnly" />
             <el-checkbox v-model="onlyAvailable">仅看有票</el-checkbox>
           </div>
         </div>
@@ -646,8 +628,7 @@ onBeforeUnmount(stop)
 .page-heading,
 .result-header,
 .actions,
-.filters,
-.train-type-switches {
+.filters {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -812,12 +793,6 @@ onBeforeUnmount(stop)
 
 .filters .el-select {
   width: 240px;
-}
-
-.train-type-switches {
-  gap: 8px;
-  color: var(--app-muted, #4d5f72);
-  font-size: 14px;
 }
 
 .seat-plenty {

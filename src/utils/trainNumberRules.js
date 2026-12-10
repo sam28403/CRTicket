@@ -39,12 +39,6 @@ function matchesTrainRanges(value, ranges) {
 export function isValidTrainNumber(value) {
   if (typeof value !== 'string') return false
 
-  // 当前规则：保持生效。
-  // return currentRule.test(value)
-
-  // 新规则 1：保留当前规则，新增指定 N、V 号段。
-  // return currentRule.test(value) || matchesTrainRanges(value, rule1Ranges)
-
   // 新规则 2：保留当前规则，新增指定 N、V、X 号段。
   return currentRule.test(value) || matchesTrainRanges(value, rule2Ranges)
 
