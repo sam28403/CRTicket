@@ -6,7 +6,7 @@
       "train": "C85",
       "schedule": {
         "startDate": "2026-11-01",
-        "endDate": "2027-01-15",
+        "endDate": "2026-12-27",
         "rule": null
       },
       "stops": [
@@ -49,7 +49,7 @@
       "train": "C86",
       "schedule": {
         "startDate": "2026-11-01",
-        "endDate": "2027-01-15",
+        "endDate": "2026-12-27",
         "rule": null
       },
       "stops": [
@@ -103,7 +103,7 @@
       "train": "C91",
       "schedule": {
         "startDate": "2026-11-01",
-        "endDate": "2027-01-15",
+        "endDate": "2026-12-27",
         "rule": null
       },
       "stops": [
@@ -146,7 +146,7 @@
       "train": "C92",
       "schedule": {
         "startDate": "2026-11-01",
-        "endDate": "2027-01-15",
+        "endDate": "2026-12-27",
         "rule": null
       },
       "stops": [
@@ -189,7 +189,7 @@
       "train": "C95",
       "schedule": {
         "startDate": "2026-11-01",
-        "endDate": "2027-01-15",
+        "endDate": "2026-12-27",
         "rule": null
       },
       "stops": [
@@ -265,7 +265,7 @@
       "train": "C96",
       "schedule": {
         "startDate": "2026-11-01",
-        "endDate": "2027-01-15",
+        "endDate": "2026-12-27",
         "rule": null
       },
       "stops": [
@@ -581,7 +581,7 @@
       "train": "V159",
       "schedule": {
         "startDate": "2026-11-25",
-        "endDate": "2027-01-15",
+        "endDate": "2026-12-27",
         "rule": null
       },
       "stops": [
@@ -701,7 +701,7 @@
       "train": "V160",
       "schedule": {
         "startDate": "2026-11-25",
-        "endDate": "2027-01-15",
+        "endDate": "2026-12-27",
         "rule": null
       },
       "stops": [
