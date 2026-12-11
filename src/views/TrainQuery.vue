@@ -11,12 +11,7 @@ import { isTrainQueryDateInRange, trainQueryRange } from '@/utils/trainQueryDate
 import { displayTrainCode, trainInfoForDisplay } from '@/utils/trainDisplay.js'
 import { trainQueryCode, trainQuerySourceLocation } from '@/utils/trainQuerySource.js'
 import { matchingTrainRecord } from '@/utils/trainQueryRecord.js'
-import {
-  hasTrainTimeZoneOptions,
-  internationalTrainTimeZones,
-  trainStopsInTimeZone,
-  trainTimeZones,
-} from '@/utils/trainTimeZoneDisplay.js'
+import { trainStopsInTimeZone, trainTimeZoneSettings } from '@/utils/trainTimeZoneDisplay.js'
 import { getTrainNumberError } from '@/utils/ticketShared.js'
 
 defineOptions({ name: 'TrainQuery' })
@@ -39,24 +34,16 @@ const trainInputError = computed(() => {
   return offlineMode.value && matchingTrainRecord(code, offlineRecord.value) ? '' : getTrainNumberError(code)
 })
 const selectedTimeZone = ref(null)
-const lcrTimeZone = computed(() => (result.value?.defaultTimeZone ?? result.value?.timeZone) === 'vientiane')
-const foreignTimeZone = computed(() => result.value?.foreignTimeZone)
-const showTimeZone = computed(() =>
-  Boolean(foreignTimeZone.value) || lcrTimeZone.value || hasTrainTimeZoneOptions(route.query.record || route.query.train)
-)
-const timeZoneOptions = computed(() => {
-  if (foreignTimeZone.value) return internationalTrainTimeZones(foreignTimeZone.value)
-  return lcrTimeZone.value ? trainTimeZones.filter(option => option.value !== 'local') : trainTimeZones
-})
+const timeZoneSettings = computed(() => trainTimeZoneSettings(result.value))
 const timeZone = computed({
-  get: () => selectedTimeZone.value ?? (lcrTimeZone.value ? 'vientiane' : 'local'),
+  get: () => selectedTimeZone.value ?? timeZoneSettings.value?.defaultZone,
   set: value => { selectedTimeZone.value = value },
 })
 const displayStops = computed(() => {
   const stops = result.value?.stops || []
-  return showTimeZone.value ? trainStopsInTimeZone(stops, timeZone.value, result.value?.timeZone) : stops
+  return timeZoneSettings.value ? trainStopsInTimeZone(stops, timeZone.value, result.value.timeZone) : stops
 })
-watch([() => route.query.train, selectedResult, lcrTimeZone], () => {
+watch(result, () => {
   selectedTimeZone.value = null
 })
 let controller
@@ -85,9 +72,7 @@ async function switchSource() {
 
 async function exportData() {
   if (!result.value?.stops.length || exporting.value) return
-  const timeZoneLabel = showTimeZone.value
-    ? timeZoneOptions.value.find(option => option.value === timeZone.value)?.label
-    : undefined
+  const timeZoneLabel = timeZoneSettings.value?.options.find(option => option.value === timeZone.value)?.label
   const snapshot = { ...result.value, stops: displayStops.value, timeZoneLabel }
   exporting.value = true
   try {
@@ -252,10 +237,10 @@ onBeforeUnmount(() => {
               </el-button>
             </div>
           </el-form-item>
-          <el-form-item v-if="showTimeZone" class="query-time-zone">
+          <el-form-item v-if="timeZoneSettings" class="query-time-zone">
             <el-select v-model="timeZone" aria-label="时刻显示时区">
               <el-option
-                v-for="option in timeZoneOptions"
+                v-for="option in timeZoneSettings.options"
                 :key="option.value"
                 :label="option.label"
                 :value="option.value"
