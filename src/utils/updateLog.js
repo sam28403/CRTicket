@@ -4,7 +4,7 @@ import DOMPurify from 'dompurify'
 
 
 
-const sources = import.meta.glob('../content/changelog/*.md', {
+const sources = import.meta.glob('/changelog/*.md', {
   query: '?raw',
   import: 'default',
   eager: true,

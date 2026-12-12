@@ -12,7 +12,7 @@ if (packageJson.version !== version) {
   throw new Error(`标签 ${tag} 与 package.json 版本 ${packageJson.version} 不一致`)
 }
 
-const directory = 'src/content/changelog'
+const directory = 'changelog'
 const matches = []
 for (const file of await readdir(directory)) {
   if (!file.endsWith('.md')) continue

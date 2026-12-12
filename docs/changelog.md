@@ -2,7 +2,7 @@
 
 [返回 README](../README.md)
 
-车票制作页（`#/ticket`）的“更新内容”弹窗从 `src/content/changelog/` 读取 Markdown 文件，
+车票制作页（`#/ticket`）的“更新内容”弹窗从项目根目录下的 [changelog/](../changelog/) 读取 Markdown 文件，
 统一展示更新记录和重要提示。每个浏览器会话首次进入车票制作页时自动弹出，
 之后可点击“更新内容”重新打开。
 
@@ -46,7 +46,7 @@
 
 - Release 标题沿用标签，例如 `v261024`。
 - `package.json` 的版本必须为去掉 `v` 后的标签值，例如 `261024`。
-- 正文取自 `src/content/changelog/` 中一级标题为 `261024` 或 `v261024` 的唯一文件，保留完整 Markdown。
+- 正文取自 `changelog/` 中一级标题为 `261024` 或 `v261024` 的唯一文件，保留完整 Markdown。
 - 缺失、重复日志或版本不一致会终止发布，避免使用其他版本的更新说明。
 - 构建任务摘要可预览标题和 changelog 正文。
 - 审批后，在正文下方追加 `Release notes`，调用 GitHub 自动生成更新记录。
