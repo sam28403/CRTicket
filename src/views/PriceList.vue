@@ -1,32 +1,58 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
-import { useMediaQuery } from '@vueuse/core'
+import { computed, h, ref } from 'vue'
+import { useElementSize } from '@vueuse/core'
 import AppBrand from '@/components/AppBrand.vue'
 import ThemeSelect from '@/components/ThemeSelect.vue'
 import { airTypes, calculateFareByGrade, fareGrades } from '@/utils/ordinaryFare.js'
 
 const grade = ref('快速')
 const air = ref('new')
-const page = ref(1)
-const pageSize = ref(50)
 const maxDistance = 5000
-const compactTable = useMediaQuery('(max-width: 600px)')
-const columns = calculateFareByGrade({ grade: '快速', air: 'new', distance: 1 })
-  .fares.map(({ seat }) => ({
-    label: seat,
-    compactLabel: seat.replace('包厢', '包厢\n').replace('卧', '卧\n'),
-  }))
-const rows = computed(() => {
-  const start = (page.value - 1) * pageSize.value + 1
-  const end = Math.min(start + pageSize.value - 1, maxDistance)
-  return Array.from({ length: end - start + 1 }, (_, index) => calculateFareByGrade({
-    grade: grade.value,
-    air: air.value,
-    distance: start + index,
-  }))
+const scrollbarSize = 10
+const tableContainer = ref(null)
+const { width, height } = useElementSize(tableContainer)
+const compactTable = computed(() => width.value < 600)
+const rows = Array.from({ length: maxDistance }, (_, index) => ({ distance: index + 1 }))
+const seats = calculateFareByGrade({ grade: grade.value, air: air.value, distance: 1 })
+  .fares.map(({ seat }) => seat)
+
+// 可视行首次渲染时计算票价，同一筛选条件下复用已计算的行。
+const getPrices = computed(() => {
+  const options = { grade: grade.value, air: air.value }
+  const pricesByDistance = new Map()
+  return distance => {
+    if (!pricesByDistance.has(distance)) {
+      const { fares } = calculateFareByGrade({ ...options, distance })
+      pricesByDistance.set(distance, fares.map(({ price }) => price.toFixed(1)))
+    }
+    return pricesByDistance.get(distance)
+  }
 })
 
-watch([grade, air, pageSize], () => { page.value = 1 }, { flush: 'sync' })
+const columns = computed(() => {
+  const compact = compactTable.value
+  const pricesFor = getPrices.value
+  const columnWidth = Math.floor((width.value - scrollbarSize) / (seats.length + 1))
+  const heading = text => () => h('span', { class: 'column-heading' }, text)
+  return [
+    {
+      key: 'distance',
+      dataKey: 'distance',
+      title: '里程（公里）',
+      headerCellRenderer: heading(compact ? '里程\n公里' : '里程（公里）'),
+    },
+    ...seats.map((seat, index) => ({
+      key: seat,
+      title: seat,
+      headerCellRenderer: heading(compact ? seat.replace('包厢', '包厢\n').replace('卧', '卧\n') : seat),
+      dataGetter: ({ rowData }) => pricesFor(rowData.distance)[index],
+    })),
+  ].map(column => ({ ...column, width: columnWidth, align: 'center' }))
+})
+
+function fareRowClass({ rowIndex }) {
+  return rowIndex % 2 === 1 ? 'striped-row' : ''
+}
 </script>
 
 <template>
@@ -42,7 +68,7 @@ watch([grade, air, pageSize], () => { page.value = 1 }, { flush: 'sync' })
           <el-button @click="$router.push('/price')">票价计算</el-button>
         </div>
       </div>
-      <el-card shadow="never">
+      <el-card shadow="never" class="list-filters">
         <el-form label-position="top" class="list-controls">
           <el-form-item label="计价等级">
             <el-radio-group v-model="grade" aria-label="计价等级">
@@ -61,48 +87,22 @@ watch([grade, air, pageSize], () => { page.value = 1 }, { flush: 'sync' })
         </el-form>
       </el-card>
       <el-card shadow="never" class="price-results">
-        <template #header>
-          <div class="result-heading">
-            <h2>参考票价（元）</h2>
-          </div>
-        </template>
-        <el-table :data="rows" row-key="distance" stripe border height="560" class="price-list-table">
-          <el-table-column
-              prop="distance"
-              label="里程（公里）"
-              :width="compactTable ? undefined : 120"
-              :min-width="compactTable ? 1 : 120"
-              :fixed="!compactTable"
-              align="center"
-          >
-            <template #header>
-              <span class="column-heading">{{ compactTable ? '里程\n公里' : '里程（公里）' }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column
-              v-for="({ label, compactLabel }, index) in columns"
-              :key="label"
-              :label="label"
-              :min-width="compactTable ? 1 : 96"
-              align="center"
-          >
-            <template #header>
-              <span class="column-heading">{{ compactTable ? compactLabel : label }}</span>
-            </template>
-            <template #default="{ row }">{{ row.fares[index].price.toFixed(1) }}</template>
-          </el-table-column>
-        </el-table>
-        <div class="list-pagination">
-          <el-select v-model="pageSize" aria-label="每页条数">
-            <el-option v-for="size in [50, 100, 200]" :key="size" :value="size" :label="`${size} 条/页`" />
-          </el-select>
-          <el-pagination
-              v-model:current-page="page"
-              :page-size="pageSize"
-              :total="maxDistance"
-              :pager-count="5"
-              layout="prev, pager, next, jumper"
-              background
+        <div ref="tableContainer" class="table-container">
+          <el-table-v2
+            v-if="width > scrollbarSize && height"
+            class="price-list-table"
+            :class="{ 'compact-table': compactTable }"
+            :columns="columns"
+            :data="rows"
+            :width="width"
+            :height="height"
+            :header-height="compactTable ? 52 : 40"
+            :row-height="36"
+            :row-class="fareRowClass"
+            :v-scrollbar-size="scrollbarSize"
+            row-key="distance"
+            scrollbar-always-on
+            fixed
           />
         </div>
       </el-card>
@@ -113,6 +113,29 @@ watch([grade, air, pageSize], () => { page.value = 1 }, { flush: 'sync' })
 <style scoped src="@/assets/styles/price.css"></style>
 
 <style scoped>
+.price-page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.top-header,
+.page-heading,
+.list-filters {
+  flex-shrink: 0;
+}
+
+.price-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+}
+
 .list-controls {
   display: flex;
   flex-wrap: wrap;
@@ -128,50 +151,80 @@ watch([grade, air, pageSize], () => { page.value = 1 }, { flush: 'sync' })
   max-width: 100%;
 }
 
-.list-pagination {
+.price-results,
+.price-results :deep(.el-card__body) {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 20px;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
-.list-pagination .el-select {
-  width: 120px;
+.table-container {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
-@media (max-width: 600px) {
+.price-list-table {
+  font-variant-numeric: tabular-nums;
+}
+
+.price-list-table :deep(.el-vl__horizontal) {
+  display: none;
+}
+
+.price-list-table :deep(.striped-row) {
+  background: var(--el-fill-color-lighter);
+}
+
+.price-list-table :deep(.column-heading) {
+  white-space: pre-line;
+}
+
+.compact-table :deep(.el-table-v2__header-cell),
+.compact-table :deep(.el-table-v2__row-cell) {
+  padding: 0 1px;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+@media (max-width: 600px), (max-height: 520px) {
+  .price-content {
+    padding: 12px;
+  }
+
+  .page-heading {
+    margin-bottom: 12px;
+  }
+
+  .list-controls {
+    gap: 12px 24px;
+  }
+
+  .list-filters :deep(.el-card__body) {
+    padding: 10px 12px;
+  }
+
+  .price-results {
+    margin-top: 12px;
+  }
+
   .price-results :deep(.el-card__body) {
-    padding: 12px 2px;
-  }
-
-  .price-list-table {
-    font-size: clamp(8px, 2.4vw, 12px);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .price-list-table :deep(.cell) {
-    padding: 0 1px;
-    line-height: 18px;
-    white-space: nowrap;
-  }
-
-  .column-heading {
-    display: block;
-    white-space: pre-line;
-    font-size: 11px;
-    line-height: 16px;
-  }
-
-  .list-pagination {
-    justify-content: flex-start;
-  }
-
-  .list-pagination :deep(.el-pagination) {
-    flex-wrap: wrap;
-    row-gap: 12px;
+    padding: 4px 2px;
   }
 }
 
+@media (min-width: 500px) and (max-height: 520px) {
+  .top-header .page-header-actions {
+    flex: 0 0 auto;
+  }
+
+  .list-filters :deep(.el-card__body) {
+    padding-block: 6px;
+  }
+
+  .list-controls :deep(.el-form-item__label) {
+    margin-bottom: 4px;
+  }
+}
 </style>

@@ -36,7 +36,7 @@
     "pinia": "^4.1.0",
     "qrcode": "^1.5.4",
     "vue": "^3.5.47",
-    "vue-router": "^5.6.1",
+    "vue-router": "^5.7.1",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "yauzl": "^3.4.0"
   },

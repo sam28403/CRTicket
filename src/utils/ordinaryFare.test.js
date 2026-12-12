@@ -56,12 +56,9 @@ test('1000 公里各席别与公开新空调分项表及附加费用一致', () 
   assert.equal(result.grade, '快速')
   assert.deepEqual(result.fares, [
     { seat: '硬座', price: 128.5 },
-    { seat: '软座', price: 204.5 },
     { seat: '硬卧下铺', price: 237.5 },
     { seat: '硬卧中铺', price: 230.5 },
     { seat: '硬卧上铺', price: 222.5 },
-    { seat: '软卧下铺', price: 363.5 },
-    { seat: '软卧上铺', price: 348.5 },
     { seat: '包厢硬卧上铺', price: 257.5 },
     { seat: '包厢硬卧下铺', price: 267.5 },
   ])
@@ -78,8 +75,8 @@ test('等级、空调和起码里程分别生效', () => {
     for (const km of [1, 20, 100, 400, 1500, 2501, 10000]) {
       const rows = fare('Z1', air, km)
       assert.ok(rows.every(row => Number.isFinite(row.price) && row.price > 0))
-      assert.ok(rows[2].price >= rows[3].price && rows[3].price >= rows[4].price)
-      assert.ok(rows[5].price >= rows[6].price)
+      assert.ok(rows[1].price >= rows[2].price && rows[2].price >= rows[3].price)
+      assert.ok(rows[5].price >= rows[4].price)
     }
   }
 })
@@ -98,13 +95,11 @@ test('用户提供的五组路路通快速新空调硬座价格回归', () => {
   }
 })
 
-test('长途软卧及非空调席别按独立分项表校验', () => {
-  const newAir = calculateOrdinaryFare({ train: 'Z88', air: 'new', distance: 1208 })
-  assert.equal(newAir.fares[5].price, 427.5)
+test('非空调席别按独立分项表校验', () => {
   const none = calculateOrdinaryFare({ train: 'Z1', air: 'none', distance: 1000 })
-  // 客票 52/103，加快 20，卧铺 66/61/56/99/89，保险扣减 1.5。
+  // 客票 52，加快 20，普通硬卧 66/61/56，保险扣减 1.5。
   assert.deepEqual(none.fares.map(fare => fare.price), [
-    72.5, 122.5, 148.5, 143.5, 138.5, 231.5, 221.5, 161.5, 168.5,
+    72.5, 148.5, 143.5, 138.5, 161.5, 168.5,
   ])
 })
 
@@ -128,7 +123,8 @@ test('候车空调费只对超过 200 公里的硬席生效', () => {
   const over200 = calculateOrdinaryFare({ train: 'Z1', air: 'none', distance: 201 })
   assert.equal(at200.fares[0].price, 16.5)
   assert.equal(over200.fares[0].price, 18.5)
-  assert.equal(over200.fares[1].price, 29.5)
+  assert.equal(at200.fares[1].price, 55.5)
+  assert.equal(over200.fares[1].price, 57.5)
 })
 
 test('不支持的车次、空调类型和无效里程不产生价格', () => {
