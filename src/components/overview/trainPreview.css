@@ -78,7 +78,7 @@ h1 {
 .mobile-stops {
   display: none;
 }
-@media (max-width: 800px) {
+@container (max-width: 792px) {
   .desktop-stops {
     display: none;
   }

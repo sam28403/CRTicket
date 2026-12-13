@@ -7,6 +7,9 @@ import { themeOptions } from '@/utils/ticketShared.js'
 const props = defineProps({ ticket: { type: Object, required: true } })
 const artwork = computed(() => ({
   ...props.ticket,
+  seatType: props.ticket.air === '打开' && props.ticket.seatType
+    ? `新空调${props.ticket.seatType}`
+    : props.ticket.seatType,
   price: props.ticket.price?.replace(' 元', ''),
   theme: themeOptions.find(option => option.label === props.ticket.theme)?.id || 'Blank.jpg',
 }))

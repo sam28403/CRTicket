@@ -43,9 +43,11 @@
 | `src/stores/user.js`                                                 | Pinia 用户状态。                                                                 |
 | `src/config/deploy.js`                                               | 读取部署目标和 API 地址等部署配置。                                              |
 | `src/views/HomeView.vue`                                             | 展示首页，包含应用功能和静态演示。                                               |
+| `src/components/overview/` | [首页演示](home-page.md)组件及制票、行程档案、国际联运和余票样例。 |
+| `changelog/`、`src/utils/updateLog.js` | [版本日志](changelog.md)及站内弹窗的 Markdown 加载和渲染。 |
 | `src/views/MainView.vue`                                             | 车票制作页、车票表单和更新日志入口。                                             |
 | `src/views/Monitor.vue`                                              | 余票查询、筛选、定时监控和提醒页面。                                             |
-| `src/views/TrainQuery.vue`                                           | 车次经停、时间和里程查询页面，结果下方展示途经站点线路图。                       |
+| `src/views/TrainQuery.vue` | 车次经停、时间和里程查询页面，国际联运方案不展示线路图。 |
 | `src/views/TrainList.vue`                                            | 路路通与老中铁路离线车次列表，支持按日期筛选、排序和跳转经停详情。               |
 | `src/views/Station.Vue`                                              | 当天车站大屏，提供全部信息、出发与到达标签，以及当前时间定位。                   |
 | `src/views/HistoryView.vue`                                          | 已保存车票历史及记录操作页面。                                                   |
@@ -73,7 +75,7 @@
 | `src/utils/maps/stationCoordinates.test.js`、`trainRouteMap.test.js` | 坐标来源、缺失站点、线路适配及地图交互回归测试。                                 |
 | `src/utils/ticketShared.js`                                          | 前端车票数据共用处理逻辑。                                                       |
 | `src/utils/ticketFields.js`                                          | 前后端共用的车票字段顺序、原始字段取值和备份比较值。                             |
-| `src/utils/ticketExport.js`                                          | 车票离屏渲染、PNG 数据生成和下载，供首页预览及 PNG／PDF 导出、历史车票下载复用。 |
+| `src/utils/ticketExport.js` | 车票离屏渲染、PNG 数据生成和下载，供制票页预览及 PNG／PDF 导出、历史车票下载复用。 |
 | `src/utils/trainTime.js`                                             | 车次经停时间和跨日展示工具。                                                     |
 | `src/utils/trainQueryDate.js`                                        | 车次查询日期范围及格式处理。                                                     |
 | `src/utils/trainDisplay.js`                                          | 去除离线方案后缀，统一车次页面及导出文档的显示名称。                             |
@@ -85,6 +87,7 @@
 | `src/assets/styles/App.css`                                          | 应用通用样式。                                                                   |
 | `src/assets/styles/theme.css`                                        | 主题色及亮／暗色样式变量。                                                       |
 | `src/assets/styles/fonts.css`                                        | 前端字体定义。                                                                   |
+| `scripts/demo-font-text.mjs`、`scripts/build-web-fonts.py` | 按字体提取首页演示用字，生成 `src/assets/fonts/` 和 `src/assets/styles/ticket-fonts.css`。 |
 | `src/assets/styles/station.css`                                      | 车站大屏标题栏、查询控件及响应式页面布局。                                       |
 | `src/assets/styles/History.css`                                      | 历史车票页面样式。                                                               |
 | `src/assets/styles/Login.css`                                        | 登录和注册页面样式。                                                             |

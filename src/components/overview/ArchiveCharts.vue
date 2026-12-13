@@ -16,7 +16,7 @@ const mapChartRef = ref(null)
 const calendarChartRef = ref(null)
 const statisticsChartRef = ref(null)
 const cityChartRef = ref(null)
-const selectedMonth = ref('2026-11')
+const selectedMonth = ref('2027-02')
 const stations = new Map(parseStations().map(station => [station.name, station.city]))
 const getCityName = name => stations.get(name) || ''
 const chartText = () => getComputedStyle(document.documentElement)

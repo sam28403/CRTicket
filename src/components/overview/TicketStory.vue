@@ -6,6 +6,7 @@ import { demoFields } from './demoFields.js'
 
 const scene = ref(null)
 const count = ref(0)
+const trip = Object.fromEntries(demoFields.map(([key, , value]) => [key, value]))
 const ticket = computed(() => Object.fromEntries(
   demoFields.slice(0, count.value).map(([key, , value]) => [key, value])
 ))
@@ -43,8 +44,8 @@ onUnmounted(() => {
     <div class="stage">
       <div class="caption">
         <span>车票制作演示</span>
-        <h2>从上海虹桥，到日照。</h2>
-        <p>向下滚动，看看 G4454 的行程如何填进一张车票。</p>
+        <h2>从{{ trip.from }}，到{{ trip.to }}。</h2>
+        <p>向下滚动，看看 {{ trip.trainNo }} 的行程如何填进一张车票。</p>
       </div>
       <div class="workspace">
         <StoryFields :count="count" />

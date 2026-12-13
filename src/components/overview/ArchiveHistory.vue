@@ -19,8 +19,9 @@ const rows = computed(() => props.tickets.map(ticket => ({
   return order.value === 'ascending' ? comparison : -comparison
 }))
 const pagedRows = computed(() => rows.value.slice(0, 10))
-const distance = computed(() => props.tickets.reduce((sum, ticket) => sum + (ticket.distance || 0), 0))
-const money = 9479.5
+const distance = computed(() => props.tickets.reduce((sum, ticket) => sum + ticket.distance, 0))
+const money = 2297.5
+
 function sortChanged({ prop, order: value }) {
   sortKey.value = prop || 'date'
   order.value = value || 'descending'
@@ -52,9 +53,9 @@ function sortChanged({ prop, order: value }) {
         <el-table-column prop="date" label="日期" width="160" sortable="custom" />
         <el-table-column prop="trainNo" label="车次" width="80" />
         <el-table-column prop="price" label="票价" width="80" sortable="custom" />
-        <el-table-column prop="from" label="起点" min-width="120" />
-        <el-table-column prop="to" label="终点" min-width="120" />
-        <el-table-column prop="seatType" label="席位" width="120" />
+        <el-table-column prop="from" label="起点" min-width="110" />
+        <el-table-column prop="to" label="终点" min-width="110" />
+        <el-table-column prop="seatType" label="席位" width="140" />
         <el-table-column prop="seatNo" label="座位" width="150" />
       </el-table>
     </div>
