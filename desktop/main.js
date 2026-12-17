@@ -38,12 +38,14 @@ async function start() {
   })
 
   const window = new BrowserWindow({
+    title: app.name,
     width: 1360, height: 900,
-    icon: path.join(import.meta.dirname, 'dist', 'web', 'Picture1.png'),
+    icon: path.join(import.meta.dirname, 'dist', 'app-icon.png'),
     autoHideMenuBar: true,
     webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
   })
   window.removeMenu()
+  window.on('page-title-updated', event => event.preventDefault())
   window.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://')) shell.openExternal(url)
     return { action: 'deny' }

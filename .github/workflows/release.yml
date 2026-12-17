@@ -51,8 +51,13 @@ jobs:
           path: release-files/
           if-no-files-found: error
 
+  installers:
+    uses: ./.github/workflows/desktop.yml
+    with:
+      ref: ${{ inputs.tag || github.ref_name }}
+
   release:
-    needs: build
+    needs: [build, installers]
     runs-on: ubuntu-latest
 
     environment:
@@ -65,6 +70,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release-files
+          path: release-files
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: 'CRTicket-*'
+          merge-multiple: true
           path: release-files
 
       - name: Publish GitHub Release
@@ -91,8 +102,20 @@ jobs:
           printf '\n## Release notes\n\n' >> release-body.md
           cat generated-notes.md >> release-body.md
 
+          assets=(
+            release-files/CRTicket-frontend.zip
+            release-files/CRTicket-Windows-x64-Setup.exe
+            release-files/CRTicket-Windows-arm64-Setup.exe
+            release-files/CRTicket-macOS-arm64.dmg
+            release-files/CRTicket-Linux-x64.deb
+            release-files/CRTicket-Linux-arm64.deb
+          )
+          for asset in "${assets[@]}"; do
+            test -s "$asset"
+          done
+
           gh release create "$RELEASE_TAG" \
-            release-files/CRTicket-frontend.zip \
+            "${assets[@]}" \
             --verify-tag \
             --title "$(cat release-files/title.txt)" \
             --notes-file release-body.md

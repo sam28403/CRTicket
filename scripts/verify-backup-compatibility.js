@@ -6,10 +6,13 @@ import {
   buildBackupPayload, importTicketBackup, parseTicketBackup,
 } from '../src/utils/ticketBackup.js'
 
+import { readTicketBackup } from '../src/utils/readTicketBackup.js'
+
 const androidRoot = process.argv[2]
 if (!androidRoot) throw new Error('请传入 Android 项目目录')
 const androidModule = file => import(pathToFileURL(resolve(androidRoot, 'web/src', file)))
 const { buildAppBackup, parseAppBackup } = await androidModule('utils/appBackup.js')
+const { encryptBackup } = await androidModule('utils/backupEncryption.js')
 const { restoreDeviceBackup } = await androidModule('android/deviceBackup.js')
 const { createLocalApi } = await androidModule('android/localApi.js')
 
@@ -84,9 +87,12 @@ try {
   const androidExport = buildAppBackup(androidRecords, {
     id: 'device', username: 'Android 用户', avatar: null,
   }, { theme: 'contrast-dark', storage, native: { language: 'en', arrivalEnabled: true } })
-  const counts = await importTicketBackup(
-    parseTicketBackup(JSON.stringify(androidExport)), [], { post: request },
-  )
+  const password = ' 跨设备测试 2026 '
+  const encrypted = await encryptBackup(JSON.stringify(androidExport), password)
+  await assert.rejects(readTicketBackup(encrypted, () => password.trim()), /密码错误/)
+  const decrypted = await readTicketBackup(encrypted, () => password)
+  assert.deepEqual(decrypted, parseTicketBackup(androidExport))
+  const counts = await importTicketBackup(decrypted, [], { post: request })
   assert.deepEqual(counts, { imported: 2, skipped: 0, invalid: 0 })
   const webRecords = (await request(`/ticket/list/${user.id}`)).data
   assert.deepEqual(snapshot(webRecords), snapshot(records))
@@ -104,7 +110,7 @@ try {
     imported: 0, skipped: 2, invalid: 0,
   })
   assert.deepEqual(snapshot(await device.request('GET', '/ticket/list/device')), snapshot(records))
-  console.log('PASS: 网页与 Android 真实备份代码双向往返、零票价、创建时间、去重、身份隔离及非历史数据排除')
+  console.log('PASS: 网页与 Android 真实备份代码双向往返、加密导入与错误密码、零票价、创建时间、去重、身份隔离及非历史数据排除')
 } finally {
   await new Promise(resolve => server.close(resolve))
   db.close()

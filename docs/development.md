@@ -239,3 +239,27 @@ npm test
 npm run build
 npm run build:ghpages
 ```
+
+## 桌面版构建
+
+网页和桌面版直接使用同一提交的 `src/` 和铁路查询路由。涉及账户或车票 API 的变更还需核对
+`desktop/localApi.js` 的 IndexedDB 实现。
+
+在根目录运行 `npm ci` 后，首次打包或更新桌面依赖时，运行 WebStorm 的“安装桌面构建依赖”
+或执行 `npm run desktop:install`。关闭正在运行的本地打包副本，选择下列运行配置之一。
+
+| WebStorm 配置 | 命令 | 应用标识 |
+| --- | --- | --- |
+| 构建 CRTicket | `npm run build:desktop` | `cc.samlab.ticket` |
+| 构建 CRTicket CI | `npm run build:desktop:ci` | `cc.samlab.ticket.ci` |
+
+构建默认使用当前操作系统和 Node.js 架构。可追加 `-- x64` 或 `-- arm64` 指定架构。
+构建任务共用 `desktop/dist/`，请依次运行。安装包输出到 `desktop-out/`。
+
+- Windows 使用 Inno Setup 生成当前用户安装程序，编译器随桌面构建依赖安装。
+- macOS 使用 iconutil、codesign 和 hdiutil 生成 Apple Silicon DMG，当前使用本机临时签名。
+- Linux 使用 dpkg-deb 生成 amd64 或 arm64 的 Debian 包。
+- 正式版与 CI 版分别使用 `desktop/icons/main.png` 和 `desktop/icons/ci.png`，来源为 Android 对应的启动图标前景和背景。软件内部使用原有的白底 `public/Picture1.png`。
+
+推送任意分支或手动运行 Build desktop packages 时，GitHub Actions 构建五个 CI 包。
+发布工作流按指定标签构建五个正式版包，核对附件后与网页 ZIP 一同发布。

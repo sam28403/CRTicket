@@ -1,0 +1,80 @@
+name: Build desktop packages
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            arch: x64
+            artifact: Windows-x64-Setup.exe
+          - runner: windows-11-arm
+            arch: arm64
+            artifact: Windows-arm64-Setup.exe
+          - runner: macos-15
+            arch: arm64
+            artifact: macOS-arm64.dmg
+          - runner: ubuntu-24.04
+            arch: x64
+            artifact: Linux-x64.deb
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+            artifact: Linux-arm64.deb
+    env:
+      PRODUCT: ${{ inputs.ref && 'CRTicket' || 'CRTicket CI' }}
+      PREFIX: ${{ inputs.ref && 'CRTicket' || 'CRTicket-CI' }}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      # 桌面版只需网页构建工具和查询路由，跳过 Web 服务的 SQLite 编译。
+      - run: npm ci --ignore-scripts
+      - run: npm ci --prefix desktop
+      - run: npm run ${{ inputs.ref && 'build:desktop' || 'build:desktop:ci' }} -- ${{ matrix.arch }}
+      - name: Verify installed application
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $arch = '${{ matrix.arch }}'
+          $installer = Resolve-Path "desktop-out/$env:PREFIX-Windows-$arch-Setup.exe"
+          $target = Join-Path $env:RUNNER_TEMP 'CRTicket'
+          $options = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', ('/DIR="' + $target + '"'))
+          $setup = Start-Process -FilePath $installer.Path -ArgumentList $options -Wait -PassThru -WindowStyle Hidden
+          if ($setup.ExitCode -ne 0) { throw "Installer exited with $($setup.ExitCode)" }
+          $id = if ($env:PRODUCT -eq 'CRTicket CI') { 'cc.samlab.ticket.ci' } else { 'cc.samlab.ticket' }
+          $key = "HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/${id}_is1"
+          $registered = Get-ItemProperty -LiteralPath $key -ErrorAction Stop
+          if ($registered.DisplayName -cne $env:PRODUCT) { throw "Unexpected display name for $id" }
+          if ($registered.InstallLocation.TrimEnd('\') -ne $target) { throw "Unexpected install location for $id" }
+          foreach ($file in @("$env:PRODUCT.exe", 'resources/app.asar')) {
+            $source = Get-FileHash (Join-Path "desktop-out/$env:PRODUCT-win32-$arch" $file)
+            $installed = Get-FileHash (Join-Path $target $file)
+            if ($source.Hash -ne $installed.Hash) { throw "Installed file mismatch: $file" }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PREFIX }}-${{ matrix.artifact }}
+          path: desktop-out/${{ env.PREFIX }}-${{ matrix.artifact }}
+          if-no-files-found: error

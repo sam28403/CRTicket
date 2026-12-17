@@ -273,8 +273,8 @@ import { normalizeStationName } from '@/utils/stationName.js';
 import {
   buildBackupPayload,
   importTicketBackup,
-  parseTicketBackup,
 } from "@/utils/ticketBackup.js";
+import { readTicketBackup } from "@/utils/readTicketBackup.js";
 import { useUserStore } from "@/stores/user.js";
 
 const router = useRouter()
@@ -681,7 +681,15 @@ async function handleBackupFileChange(event) {
     importingBackup.value = true
     if (file.size > 20 * 1024 * 1024) throw new Error("备份文件不能超过 20 MB")
     const text = await file.text()
-    const tickets = parseTicketBackup(text)
+    const tickets = await readTicketBackup(text, async () => {
+      const { value } = await ElMessageBox.prompt("请输入备份密码", "解密备份", {
+        inputType: "password",
+        inputValidator: password => Boolean(password) || "请输入备份密码",
+        confirmButtonText: "解密",
+        cancelButtonText: "取消",
+      })
+      return value
+    })
 
     await ElMessageBox.confirm(
       `将导入 ${tickets.length} 条车票记录，数据库中完全相同的记录会自动略过。是否继续？`,

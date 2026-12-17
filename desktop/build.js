@@ -1,10 +1,15 @@
 import { build } from 'vite'
-import { imagesToIco } from 'png-to-ico'
-import { resize } from 'png-to-ico/lib/png.js'
-import { PNG } from 'pngjs'
-import { promisify } from 'node:util'
 import { copyFile, readFile, writeFile } from 'node:fs/promises'
 import { packager } from '@electron/packager'
+import { prepareIcon } from './build/icons.js'
+import { createDistribution } from './build/packages.js'
+
+const ci = process.argv.includes('--ci')
+const name = ci ? 'CRTicket CI' : 'CRTicket'
+const id = ci ? 'crticket-ci' : 'crticket'
+const { version } = JSON.parse(await readFile('package.json', 'utf8'))
+const arch = process.argv.slice(2).find(arg => arg !== '--ci') || process.arch
+if (!['x64', 'arm64'].includes(arch)) throw new Error('仅支持 x64 和 arm64')
 
 const outDir = 'desktop/dist'
 await build({
@@ -19,22 +24,28 @@ await build({
 await build({ mode: 'desktop', build: { outDir: outDir + '/web' } })
 await copyFile('server/db/lcr-offline.json', outDir + '/lcr-offline.json')
 
-const icon = process.platform === 'win32' ? outDir + '/Picture1.ico' : undefined
-if (icon) {
-  // Node 27 下 pngjs 的同步解码器与 zlib 不兼容。
-  const decoder = new PNG()
-  const image = await promisify(decoder.parse.bind(decoder))(await readFile('public/Picture1.png'))
-  const sizes = [16, 32, 48, 256].map(size => resize(image, size, size))
-  await writeFile(icon, imagesToIco(sizes))
-}
-
-const paths = await packager({
+const icon = await prepareIcon(outDir, ci)
+const [directory] = await packager({
   dir: 'desktop',
+  arch,
   out: 'desktop-out',
-  name: 'CRTicket',
+  name,
+  executableName: process.platform === 'linux' ? id : name,
+  appBundleId: ci ? 'cc.samlab.ticket.ci' : 'cc.samlab.ticket',
   icon,
   overwrite: true,
-  ignore: [/^\/(build|storage|localApi)\.js$/],
+  ignore: [
+    /^\/(build|icons)(\/|$)/,
+    /^\/(build|storage|localApi)\.js$/,
+    /^\/windows\.iss$/,
+    /^\/dist\/CRTicket\.(ico|icns|iconset)/,
+  ],
+  afterCopy: [async ({ buildPath }) => {
+    const file = buildPath + '/package.json'
+    const metadata = JSON.parse(await readFile(file, 'utf8'))
+    metadata.productName = name
+    await writeFile(file, JSON.stringify(metadata, null, 2))
+  }],
   electronZipDir: process.env.ELECTRON_ZIP_DIR,
 })
-console.log(paths)
+await createDistribution({ directory, name, version, arch, ci })

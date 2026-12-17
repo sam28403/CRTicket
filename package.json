@@ -1,6 +1,6 @@
 {
   "name": "crticket",
-  "version": "261213",
+  "version": "261227",
   "private": false,
   "type": "module",
   "engines": {
@@ -11,7 +11,9 @@
     "dev:full": "node scripts/run-full.js dev",
     "test": "node --test",
     "build": "vite build",
+    "desktop:install": "npm ci --prefix desktop",
     "build:desktop": "node desktop/build.js",
+    "build:desktop:ci": "node desktop/build.js --ci",
     "build:ghpages": "vite build --mode ghpages",
     "preview": "vite preview",
     "preview:full": "node scripts/run-full.js preview"
