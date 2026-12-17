@@ -14,6 +14,10 @@ import { ElMessage } from 'element-plus'
 
 const routes = [
     {
+        path: '/article',
+        component: () => import('@/views/ArticleView.vue')
+    },
+    {
         path: '/price/list',
         component: () => import('@/views/PriceList.vue')
     },

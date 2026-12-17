@@ -1,0 +1,43 @@
+.top-header, .heading, .entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.top-header {
+  height: 50px;
+  padding: 5px 15px;
+  background: var(--app-surface, rgb(10 10 0 / 0.1));
+}
+main {
+  max-width: 780px;
+  margin: auto;
+  padding: 28px 18px 80px;
+  overflow-wrap: anywhere;
+  color: var(--el-text-color-primary);
+}
+.heading { margin-bottom: 24px; }
+h1, article :deep(h1) { font-size: clamp(23px, 4vw, 30px); margin: 0; line-height: 1.45; }
+a { text-decoration: none; color: var(--el-color-primary); }
+.entry {
+  padding: 20px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--el-border-color);
+  background: var(--el-bg-color);
+  font-size: 18px;
+  color: inherit;
+}
+.entry:hover { border-color: var(--el-color-primary); color: var(--el-color-primary); }
+.el-tag { margin-right: 8px; }
+time { display: block; margin-top: 8px; font-size: 14px; color: var(--el-text-color-regular); }
+article { line-height: 1.85; }
+article :deep(blockquote) {
+  border-left: 4px solid var(--el-color-primary);
+  margin: 16px 0;
+  padding: 1px 16px;
+  background: var(--el-fill-color-light);
+}
+article :deep(a) { color: var(--el-color-primary); }
+article :deep(pre), article :deep(table) { display: block; overflow-x: auto; }
+article :deep(td), article :deep(th) { padding: 6px 10px; border: 1px solid var(--el-border-color); }
