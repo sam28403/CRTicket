@@ -15,23 +15,30 @@ const duration = computed(() => {
 </script>
 
 <template>
-  <component
-    :is="isGithubPagesBuild ? 'div' : 'RouterLink'"
-    :to="isGithubPagesBuild ? undefined : location"
-    class="travel-card"
-    :target="isGithubPagesBuild ? undefined : '_blank'"
-    rel="noopener"
+  <el-tooltip
+    :disabled="!isGithubPagesBuild"
+    :trigger="['hover', 'focus', 'click']"
+    content="演示版暂不支持跳转。请在 PC 版或 Android 版点击卡片查看车站或车次详情。"
   >
-    <strong>{{ card.station || card.train }}</strong>
-    <span v-if="data.from">{{ data.from }} → {{ data.to }}</span>
-    <small v-if="data.total">今日 {{ data.total }} 趟列车</small>
-    <small v-if="data.stationCount">{{ data.stationCount }} 站</small>
-    <small v-if="data.minutes">{{ duration }}</small>
-    <small v-if="data.mileage != null">{{ data.mileage }} km</small>
-    <small v-if="data.minutes && data.mileage != null">
-      均速 {{ (data.mileage * 60 / data.minutes).toFixed(1) }} km/h
-    </small>
-  </component>
+    <component
+      :is="isGithubPagesBuild ? 'div' : 'RouterLink'"
+      :to="isGithubPagesBuild ? undefined : location"
+      class="travel-card"
+      :tabindex="isGithubPagesBuild ? 0 : undefined"
+      :target="isGithubPagesBuild ? undefined : '_blank'"
+      rel="noopener"
+    >
+      <strong>{{ card.station || card.train }}</strong>
+      <span v-if="data.from">{{ data.from }} → {{ data.to }}</span>
+      <small v-if="data.total">今日 {{ data.total }} 趟列车</small>
+      <small v-if="data.stationCount">{{ data.stationCount }} 站</small>
+      <small v-if="data.minutes">{{ duration }}</small>
+      <small v-if="data.mileage != null">{{ data.mileage }} km</small>
+      <small v-if="data.minutes && data.mileage != null">
+        均速 {{ (data.mileage * 60 / data.minutes).toFixed(1) }} km/h
+      </small>
+    </component>
+  </el-tooltip>
 </template>
 
 <style scoped>
@@ -49,5 +56,6 @@ const duration = computed(() => {
 }
 strong { color: var(--el-color-primary); font-size: 18px; }
 small { color: var(--el-text-color-regular); }
+div.travel-card { cursor: help; }
 a:hover { border-color: var(--el-color-primary); }
 </style>

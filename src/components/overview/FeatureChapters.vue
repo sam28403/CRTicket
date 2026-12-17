@@ -3,6 +3,7 @@ import OverviewRouteButton from './OverviewRouteButton.vue'
 import ArchivePreview from './ArchivePreview.vue'
 import TrainPreview from './TrainPreview.vue'
 import MonitorPreview from './MonitorPreview.vue'
+import ArticlePreview from './ArticlePreview.vue'
 import { vScrollReveal } from './scrollReveal.js'
 
 const chapters = [
@@ -22,6 +23,12 @@ const chapters = [
     detail: '选好出发地和目的地，按出发时间、车次或席别缩小范围。开启定时监控，在同一页查看候选列车的余票变化。',
     preview: 'monitor',
     links: [['查询与监控余票', '/monitor']],
+  },
+  {
+    label: '铁路旅游', title: '从漠河到三亚，坐火车去看看。',
+    detail: '读一段沿途见闻，看看餐车上有什么好吃的。遇到想去的地方，点开文中的车次或车站，查一查怎么坐车。',
+    preview: 'article',
+    links: [['阅读旅游文章', '/article']],
   },
 ]
 </script>
@@ -45,6 +52,9 @@ const chapters = [
     </figure>
     <figure v-else-if="chapter.preview === 'monitor'" v-scroll-reveal>
       <MonitorPreview />
+    </figure>
+    <figure v-else-if="chapter.preview === 'article'" v-scroll-reveal>
+      <ArticlePreview />
     </figure>
     <ArchivePreview v-else />
   </section>
@@ -115,12 +125,12 @@ figure img {
   padding-top: 0;
   padding-bottom: 0;
 }
-article {
+.pair article {
   padding: clamp(24px, 4vw, 48px);
   background: var(--el-fill-color-light);
   border-radius: 16px;
 }
-article h2 {
+.pair article h2 {
   font-size: clamp(26px, 3vw, 38px);
 }
 </style>
