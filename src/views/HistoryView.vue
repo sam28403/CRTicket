@@ -29,7 +29,7 @@
             <el-backtop :right="20" :bottom="20" />
             <el-card class="user-card">
               <div class="card-container">
-                <el-button type="danger" size="large" class="signout-top-right" @click="logout()">
+                <el-button v-if="!isDesktop" type="danger" size="large" class="signout-top-right" @click="logout()">
                   <el-icon><CloseBold /></el-icon>登出账户
                 </el-button>
                 <el-button type="success" size="large" class="supplement-bottom-right" @click="openCreateDialog()">
@@ -176,6 +176,7 @@
 
 
 <script setup>
+import { isDesktop } from '@/config/deploy.js'
 import ThemeSelect from '@/components/ThemeSelect.vue'
 import TicketRecordDialog from '@/components/TicketRecordDialog.vue'
 import AppBrand from '@/components/AppBrand.vue'

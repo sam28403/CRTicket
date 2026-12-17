@@ -39,3 +39,5 @@ server/db/*.db-*
 .env
 .env.production
 /AGENTS.md
+
+/desktop-out/

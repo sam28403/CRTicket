@@ -11,6 +11,7 @@
     "dev:full": "node scripts/run-full.js dev",
     "test": "node --test",
     "build": "vite build",
+    "build:desktop": "node desktop/build.js",
     "build:ghpages": "vite build --mode ghpages",
     "preview": "vite preview",
     "preview:full": "node scripts/run-full.js preview"

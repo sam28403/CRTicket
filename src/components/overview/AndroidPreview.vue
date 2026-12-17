@@ -16,8 +16,21 @@ const projectUrl = 'https://github.com/sam28403/CRTicket-Android'
     <div class="android-copy">
       <h2 id="android-title">Android版本已准备好</h2>
       <div class="android-actions">
-        <el-button tag="a" size="large" :href="projectUrl">查看项目</el-button>
-        <el-button tag="a" type="primary" size="large" :href="`${projectUrl}/releases/latest`">
+        <el-button
+          tag="a"
+          size="large"
+          :href="projectUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >查看项目</el-button>
+        <el-button
+          tag="a"
+          type="primary"
+          size="large"
+          target="_blank"
+          rel="noopener noreferrer"
+          :href="`${projectUrl}/releases/latest`"
+        >
           下载最新版本
         </el-button>
       </div>

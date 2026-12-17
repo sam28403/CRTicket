@@ -1,4 +1,5 @@
 <script setup>
+import { isDesktop } from '@/config/deploy.js'
 import ThemeSelect from '@/components/ThemeSelect.vue'
 import AppBrand from '@/components/AppBrand.vue'
 import { computed } from 'vue'
@@ -36,7 +37,7 @@ const {
       </div>
 
       <div class="user-card">
-        <span class="user-label">当前登录用户</span>
+        <span class="user-label">{{ isDesktop ? '当前用户' : '当前登录用户' }}</span>
         <strong v-if="userLabel">{{ userLabel }}</strong>
         <strong v-else>未登录</strong>
         <span class="user-hint" v-if="!userStore.isLogin">请先登录后再操作</span>

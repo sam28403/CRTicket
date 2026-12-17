@@ -11,4 +11,14 @@ import App from './App.vue'
 import router from './router'
 import {createPinia} from "pinia";
 
+if (import.meta.env.MODE === 'desktop') {
+  const { initializeProfile } = await import('../desktop/localApi.js')
+  try {
+    await initializeProfile()
+  } catch (error) {
+    document.querySelector('#app').textContent = '无法打开本地档案，请检查磁盘空间和目录权限后重试。'
+    throw error
+  }
+}
+
 createApp(App).use(createPinia()).use(router).use(ElementPlus).mount('#app')

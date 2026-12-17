@@ -2,6 +2,7 @@
   <UpdateLogDialog v-model="updateLogVisible" />
   <Teleport to="#home-mobile-navigation" :disabled="!isMobilePreview" defer>
     <nav class="home-navigation page-header-actions" aria-label="页面导航">
+      <BackButton />
       <ThemeSelect />
       <el-button
         @click="$router.push('/price')"
@@ -252,6 +253,7 @@
 
 <script setup>
 import UpdateLogDialog from '@/components/UpdateLogDialog.vue'
+import BackButton from '@/components/BackButton.vue'
 import ThemeSelect from '@/components/ThemeSelect.vue'
 import {computed, h, onMounted, onUnmounted, reactive, ref, watch} from 'vue'
 import {ElButton, ElIcon, ElMessage, ElMessageBox, ElNotification} from 'element-plus'

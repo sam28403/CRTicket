@@ -101,6 +101,9 @@ api.interceptors.response.use(response => response, error => {
 })
 
 router.beforeEach(async (to) => {
+    if (import.meta.env.MODE === 'desktop' && ['/login', '/register'].includes(to.path)) {
+        return { path: '/user' }
+    }
     if (isGithubPagesBuild && !isGithubPagesRoute(to.path)) {
         return { path: '/' }
     }

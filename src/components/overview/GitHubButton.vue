@@ -2,6 +2,8 @@
   <el-button
     tag="a"
     href="https://github.com/sam28403/CRTicket"
+    target="_blank"
+    rel="noopener noreferrer"
     circle
     class="github-button"
     aria-label="GitHub 项目"

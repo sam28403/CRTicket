@@ -1,4 +1,5 @@
 <template>
+  <BackButton />
   <RouterLink to="/" class="header-brand" aria-label="返回首页" title="返回首页">
     <el-avatar src="Picture1.png" />
     <h2>Sam-Lab CR Ticket Maker</h2>
@@ -6,6 +7,7 @@
 </template>
 
 <script setup>
+import BackButton from './BackButton.vue'
 import { RouterLink } from 'vue-router'
 </script>
 

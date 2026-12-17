@@ -18,9 +18,9 @@
             <div class="title-content">
               <div>
                 <h1>账户设置</h1>
-                <p>修改头像、用户名、密码，删除账户</p>
+                <p v-if="!isDesktop">修改头像、用户名、密码，删除账户</p>
               </div>
-              <el-button type="danger" @click="openDeleteDialog">
+              <el-button v-if="!isDesktop" type="danger" @click="openDeleteDialog">
                 <el-icon><Delete /></el-icon>
                 删除账户
               </el-button>
@@ -58,7 +58,7 @@
                 <span>个人信息</span>
               </template>
               <el-form label-position="top" class="profile-form" @submit.prevent>
-                <el-form-item label="当前密码（必填）">
+                <el-form-item v-if="!isDesktop" label="当前密码（必填）">
                   <el-input
                     v-model="currentPassword"
                     type="password"
@@ -68,10 +68,10 @@
                     size="large"
                   />
                 </el-form-item>
-                <el-form-item label="修改用户名（可选）">
+                <el-form-item :label="isDesktop ? '用户名' : '修改用户名（可选）'">
                   <el-input v-model="newUsername" placeholder="输入新的用户名" size="large" clearable />
                 </el-form-item>
-                <el-form-item label="修改密码（可选）">
+                <el-form-item v-if="!isDesktop" label="修改密码（可选）">
                   <el-input
                     v-model="newPassword"
                     type="password"
@@ -81,7 +81,7 @@
                     clearable
                   />
                 </el-form-item>
-                <el-form-item label="重复密码">
+                <el-form-item v-if="!isDesktop" label="重复密码">
                   <el-input
                     v-model="repeatPassword"
                     type="password"
@@ -91,7 +91,7 @@
                     clearable
                   />
                 </el-form-item>
-                <el-form-item label="验证码">
+                <el-form-item v-if="!isDesktop" label="验证码">
                   <div class="captcha-group">
                     <el-input-otp v-model="captchaInput" :length="5" size="large"/>
                     <img ref="captchaImage" alt="点击刷新验证码" @click="refreshCaptcha" />
@@ -118,6 +118,7 @@
           </el-dialog>
 
           <el-dialog
+            v-if="!isDesktop"
             v-model="deleteDialogVisible"
             title="删除账户"
             width="450px"
@@ -243,6 +244,7 @@
 </template>
 
 <script setup>
+import { isDesktop } from '@/config/deploy.js'
 import ThemeSelect from '@/components/ThemeSelect.vue'
 import AppBrand from '@/components/AppBrand.vue'
 import { useRouter } from "vue-router";
@@ -1139,7 +1141,7 @@ function renderCityChart() {
 }
 
 const currentPassword = ref('')
-const newUsername = ref('')
+const newUsername = ref(isDesktop ? getCurrentUser()?.username : '')
 const newPassword = ref('')
 const repeatPassword = ref('')
 const captchaInput = ref('')
@@ -1173,7 +1175,7 @@ function refreshDeleteCaptcha() {
 
 async function saveProfile() {
   const inputCode = captchaInput.value.trim().toUpperCase();
-  if (inputCode !== currentCaptcha) {
+  if (!isDesktop && inputCode !== currentCaptcha) {
     ElMessage.error("验证码错误，请重新输入！");
     refreshCaptcha();
     return;
@@ -1250,11 +1252,11 @@ async function saveProfile() {
       }
       ElMessage.success("个人信息修改成功");
       currentPassword.value = "";
-      newUsername.value = "";
+      newUsername.value = isDesktop ? response.data.user.username : "";
       newPassword.value = "";
       repeatPassword.value = "";
       captchaInput.value = "";
-      refreshCaptcha();
+      if (!isDesktop) refreshCaptcha();
       return;
     }
 
@@ -1273,8 +1275,10 @@ onMounted(() => {
     return
   }
 
-  refreshCaptcha();
-  refreshDeleteCaptcha();
+  if (!isDesktop) {
+    refreshCaptcha();
+    refreshDeleteCaptcha();
+  }
   // 设置当前月份
   const now = new Date();
   selectedMonth.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;

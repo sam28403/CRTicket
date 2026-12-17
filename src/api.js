@@ -10,4 +10,17 @@ const api = axios.create({
     withCredentials: true,
 });
 
+if (import.meta.env.MODE === 'desktop') {
+    api.defaults.baseURL = '/api'
+    api.interceptors.request.use(config => {
+        if (/^\/(user|ticket)\//.test(config.url)) {
+            config.adapter = async request => {
+                const { localAdapter } = await import('../desktop/localApi.js')
+                return localAdapter(request)
+            }
+        }
+        return config
+    })
+}
+
 export default api;
