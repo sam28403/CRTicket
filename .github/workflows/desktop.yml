@@ -82,7 +82,7 @@ jobs:
           trap 'hdiutil detach "$mount"' EXIT
           ditto "$mount/$PRODUCT.app" "$RUNNER_TEMP/$PRODUCT.app"
           codesign --verify --deep --strict "$RUNNER_TEMP/$PRODUCT.app"
-          lipo -verify_arch arm64 "$RUNNER_TEMP/$PRODUCT.app/Contents/MacOS/$PRODUCT"
+          lipo "$RUNNER_TEMP/$PRODUCT.app/Contents/MacOS/$PRODUCT" -verify_arch arm64
           test -s "$RUNNER_TEMP/$PRODUCT.app/Contents/Resources/app.asar"
       - name: Verify Debian package and installation
         if: runner.os == 'Linux'
@@ -93,7 +93,9 @@ jobs:
           test "$(dpkg-deb -f "$file" Architecture)" = "$(dpkg --print-architecture)"
           test "$(dpkg-deb -f "$file" Package)" = "$id"
           sudo apt-get install -y "./$file"
+          stat -c '%A %U:%G %n' "/opt/$id" "/opt/$id/$id" "/opt/$id/resources/app.asar"
           test -x "/opt/$id/$id"
+          test -r "/opt/$id/resources/app.asar"
           test -s "/opt/$id/resources/app.asar"
       - uses: actions/upload-artifact@v4
         with:

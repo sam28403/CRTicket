@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { copyFile, mkdir, mkdtemp, rename, rm, symlink, writeFile } from 'node:fs/promises'
+import { chmod, copyFile, mkdir, mkdtemp, rename, rm, symlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 export async function createDistribution({ directory, name, version, arch, ci }) {
@@ -32,7 +32,11 @@ export async function createDistribution({ directory, name, version, arch, ci })
       await mkdir(stage + '/opt')
       await mkdir(applications, { recursive: true })
       await mkdir(icons, { recursive: true })
-      await rename(directory, stage + '/opt/' + id)
+      const appDir = path.join(stage, 'opt', id)
+      await rename(directory, appDir)
+      // mkdtemp 创建的目录默认为 0700，打包为 root 所有后仍需允许普通用户进入。
+      await chmod(stage, 0o755)
+      await chmod(appDir, 0o755)
       await copyFile('desktop/dist/app-icon.png', icons + '/' + id + '.png')
       await writeFile(applications + '/' + id + '.desktop', [
         '[Desktop Entry]', 'Type=Application', 'Name=' + name, 'Icon=' + id,
