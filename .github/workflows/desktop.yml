@@ -73,6 +73,28 @@ jobs:
             $installed = Get-FileHash (Join-Path $target $file)
             if ($source.Hash -ne $installed.Hash) { throw "Installed file mismatch: $file" }
           }
+      - name: Verify macOS disk image and application
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          mount="$RUNNER_TEMP/crticket-mount"
+          hdiutil attach "desktop-out/$PREFIX-macOS-arm64.dmg" -readonly -mountpoint "$mount"
+          trap 'hdiutil detach "$mount"' EXIT
+          ditto "$mount/$PRODUCT.app" "$RUNNER_TEMP/$PRODUCT.app"
+          codesign --verify --deep --strict "$RUNNER_TEMP/$PRODUCT.app"
+          lipo -verify_arch arm64 "$RUNNER_TEMP/$PRODUCT.app/Contents/MacOS/$PRODUCT"
+          test -s "$RUNNER_TEMP/$PRODUCT.app/Contents/Resources/app.asar"
+      - name: Verify Debian package and installation
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          file="desktop-out/$PREFIX-Linux-${{ matrix.arch }}.deb"
+          id="${PREFIX,,}"
+          test "$(dpkg-deb -f "$file" Architecture)" = "$(dpkg --print-architecture)"
+          test "$(dpkg-deb -f "$file" Package)" = "$id"
+          sudo apt-get install -y "./$file"
+          test -x "/opt/$id/$id"
+          test -s "/opt/$id/resources/app.asar"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.PREFIX }}-${{ matrix.artifact }}

@@ -192,7 +192,10 @@
         </el-form-item>
 
       </el-form>
-      <h3 style="font-family: Consolas, 'Courier New', monospace">Version {{ appVersion }}</h3>
+      <h3 style="font-family: Consolas, 'Courier New', monospace">
+        Version {{ appVersion }}
+        <DesktopUpdate v-if="DesktopUpdate" link type="primary" />
+      </h3>
       <h3 style="font-family: Consolas, 'Courier New', monospace">Station Version 10121</h3>
 
       <div class="home-tools">
@@ -266,6 +269,7 @@ import { useRouter } from 'vue-router'
 import api from '@/api.js'
 import { useUserStore } from '@/stores/user.js'
 import { isGithubPagesBuild } from '@/config/deploy.js'
+import { DesktopUpdate } from '@/components/desktopUpdate.js'
 import { downloadTicketPDF, downloadTicketPNG, renderTicketImage } from '@/utils/ticketExport.js'
 import {
   buildTicketPayload,

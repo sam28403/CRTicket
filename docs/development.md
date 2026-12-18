@@ -263,3 +263,18 @@ npm run build:ghpages
 
 推送任意分支或手动运行 Build desktop packages 时，GitHub Actions 构建五个 CI 包。
 发布工作流按指定标签构建五个正式版包，核对附件后与网页 ZIP 一同发布。
+
+### 桌面版检查更新
+
+正式版在首页和制票页版本号旁提供“检查更新”。CI 包不包含更新模块或预加载脚本，网页也不提供入口。
+构建时将根目录 `package.json` 的版本写入正式版元数据 `releaseVersion`。
+主进程查询 `sam28403/CRTicket` 的 GitHub 最新正式 Release，按数字分段比较版本，
+按系统和机器架构匹配发布附件。Windows 和 macOS 在 ARM64 转译环境中选择 ARM64 包，
+Linux 额外核对 dpkg 的原生架构。缺少对应包时停止下载。更新发布时要递增版本并保持附件命名一致。
+
+确认下载后，安装包保存在系统下载目录的独立子目录中。下载可取消，只有大小和 GitHub 提供的
+SHA-256 均匹配时才保留安装包。安装前请保存工作，也可以稍后从下载目录安装。
+
+- Windows 启动 Inno Setup 后退出应用，按向导完成覆盖安装。
+- macOS 打开 DMG 后退出应用，将 CRTicket 拖到 Applications 并确认替换。当前使用临时签名，仍须遵循系统安全提示。
+- Debian 系 Linux 通过 pkexec 请求授权并运行 dpkg 安装，成功后退出应用。缺少 pkexec 时尝试系统关联的 DEB 安装器。安装失败时可在下载目录找到已校验的包。

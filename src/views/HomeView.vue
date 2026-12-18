@@ -3,6 +3,7 @@ import { Ticket } from '@element-plus/icons-vue'
 import { entries } from '@/utils/updateLog.js'
 import '@/assets/styles/update-log.css'
 import AppBrand from '@/components/AppBrand.vue'
+import { DesktopUpdate } from '@/components/desktopUpdate.js'
 import ThemeSelect from '@/components/ThemeSelect.vue'
 import TicketStory from '@/components/overview/TicketStory.vue'
 import FeatureChapters from '@/components/overview/FeatureChapters.vue'
@@ -17,6 +18,7 @@ import { vScrollReveal } from '@/components/overview/scrollReveal.js'
       <AppBrand />
       <div class="header-actions">
         <ThemeSelect />
+        <DesktopUpdate v-if="DesktopUpdate" round />
         <el-button type="primary" round @click="$router.push('/ticket')">制作车票</el-button>
         <GitHubButton />
       </div>

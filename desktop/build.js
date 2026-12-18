@@ -21,7 +21,11 @@ await build({
     emptyOutDir: true,
   },
 })
-await build({ mode: 'desktop', build: { outDir: outDir + '/web' } })
+await build({
+  mode: 'desktop',
+  define: { 'import.meta.env.VITE_DESKTOP_UPDATER': JSON.stringify(!ci) },
+  build: { outDir: outDir + '/web' },
+})
 await copyFile('server/db/lcr-offline.json', outDir + '/lcr-offline.json')
 
 const icon = await prepareIcon(outDir, ci)
@@ -35,6 +39,7 @@ const [directory] = await packager({
   icon,
   overwrite: true,
   ignore: [
+    ...(ci ? [/^\/update(\/|$)/, /^\/preload\.cjs$/] : []),
     /^\/(build|icons)(\/|$)/,
     /^\/(build|storage|localApi)\.js$/,
     /^\/windows\.iss$/,
@@ -44,6 +49,7 @@ const [directory] = await packager({
     const file = buildPath + '/package.json'
     const metadata = JSON.parse(await readFile(file, 'utf8'))
     metadata.productName = name
+    if (!ci) metadata.releaseVersion = version
     await writeFile(file, JSON.stringify(metadata, null, 2))
   }],
   electronZipDir: process.env.ELECTRON_ZIP_DIR,

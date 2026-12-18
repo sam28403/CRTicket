@@ -4,6 +4,7 @@ import { once } from 'node:events'
 import path from 'node:path'
 import express from 'express'
 import { installRailwayRoutes } from './dist/railway.js'
+import metadata from './package.json' with { type: 'json' }
 
 const origin = 'crticket://app'
 protocol.registerSchemesAsPrivileged([{
@@ -42,7 +43,10 @@ async function start() {
     width: 1360, height: 900,
     icon: path.join(import.meta.dirname, 'dist', 'app-icon.png'),
     autoHideMenuBar: true,
-    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
+    webPreferences: {
+      sandbox: true, contextIsolation: true, nodeIntegration: false,
+      ...(metadata.releaseVersion && { preload: path.join(import.meta.dirname, 'preload.cjs') }),
+    },
   })
   window.removeMenu()
   window.on('page-title-updated', event => event.preventDefault())
@@ -53,6 +57,10 @@ async function start() {
   window.webContents.on('will-navigate', (event, url) => {
     if (!url.startsWith(origin + '/')) event.preventDefault()
   })
+  if (metadata.releaseVersion) {
+    const { registerUpdater } = await import('./update/index.js')
+    registerUpdater(window, metadata.releaseVersion)
+  }
   await window.loadURL(origin + '/')
 }
 
