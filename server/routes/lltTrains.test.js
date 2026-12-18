@@ -111,7 +111,11 @@ test('普通车次号可匹配带后缀的沿途车次，完整方案号仍精�
 test('列表 HTTP 接口验证输入、返回摘要并报告数据源故障', async () => {
   const database = { version: '20261010', trains: new Map([['G1', { train: 'G1', schedule: daily, stops }]]) }
   const app = express()
-  app.use('/api/llt-trains', createLltTrainsRouter(async () => database))
+  const refreshes = []
+  app.use('/api/llt-trains', createLltTrainsRouter(async options => {
+    refreshes.push(options?.refresh)
+    return database
+  }))
   app.use('/variants', createLltTrainsRouter(async () => ({ version: '20261010', trains: new Map([
     ['G1/G2B', { train: 'G1/G2B', schedule: { startDate: '2000-01-01', endDate: '2099-12-31', rule: null }, stops }],
     ['G1/G2', { train: 'G1/G2', schedule: daily, stops: [{ ...stops[0], station: '其他方案' }, stops[1]] }],
@@ -142,7 +146,8 @@ test('列表 HTTP 接口验证输入、返回摘要并报告数据源故障', as
       assert.equal(body.trains[0].stationCount, stops.length)
       assert.equal(body.trains[0].stops, undefined)
     }
-    assert.equal((await fetch(`${base}/api/llt-trains?date=1900-01-01`)).status, 200)
+    assert.equal((await fetch(`${base}/api/llt-trains?date=1900-01-01&refresh=1`)).status, 200)
+    assert.deepEqual(refreshes, [false, false, true])
     assert.equal((await fetch(`${base}/failure?date=2026-10-08`)).status, 502)
     const detail = await fetch(`${base}/variants/detail?train=G1%2FG2B&date=2000-02-29`)
     assert.equal(detail.status, 200)

@@ -176,7 +176,10 @@ export function createLltTrainsRouter(loadDatabase = loadLltDatabase, loadLcr = 
       })
     }
     try {
-      const [llt, lcr] = await Promise.allSettled([loadDatabase(), loadLcr()])
+      const [llt, lcr] = await Promise.allSettled([
+        loadDatabase({ refresh: req.query.refresh === '1' }),
+        loadLcr(),
+      ])
       const domestic = llt.value ? summary(llt.value, date) : null
       const lcrRows = lcr.value
         ? summary(lcr.value, date).trains.map(row => ({ ...row, dataset: 'lcr' }))

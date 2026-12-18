@@ -174,7 +174,7 @@ function sortColumns({ key, order }) {
   table.value?.scrollToTop(0)
 }
 
-async function query() {
+async function query(refresh = false) {
   controller?.abort()
   const id = ++requestId
   controller = new AbortController()
@@ -186,7 +186,7 @@ async function query() {
   table.value?.scrollToTop(0)
   try {
     const { data } = await api.get('/llt-trains', {
-      params: { date: selectedDate },
+      params: { date: selectedDate, refresh: refresh ? 1 : undefined },
       timeout: timetableTimeout,
       signal: controller.signal,
     })
@@ -205,7 +205,7 @@ async function query() {
   }
 }
 
-watch(date, query, { immediate: true })
+watch(date, () => query(), { immediate: true })
 onBeforeUnmount(() => {
   cancelAnimationFrame(restoreFrame)
   requestId++
@@ -240,7 +240,7 @@ onBeforeUnmount(() => {
           </el-text>
           <el-text v-else>{{ date }} 始发</el-text>
         </div>
-        <el-button :loading="loading" @click="query">刷新</el-button>
+        <el-button :loading="loading" @click="query(true)">刷新</el-button>
       </div>
       <el-card shadow="never" class="results">
         <el-alert

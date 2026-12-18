@@ -1,10 +1,9 @@
 import yauzl from 'yauzl'
 import supplement from '../db/llt-offline.json' with { type: 'json' }
 import { applyLltTrainSegments } from './lltTrainSegments.js'
+import { downloadLltDatabase, maxArchiveBytes } from './lltDownload.js'
 
-const base = 'http://down.lltskb.com'
-const archiveFallback = 'http://223.107.87.50:8011/an.db'
-const maxArchiveBytes = 16 * 1024 * 1024
+const forceDownloadInterval = 7 * 24 * 60 * 60 * 1000
 const maxFileBytes = 4 * 1024 * 1024
 const maxUncompressedBytes = 32 * 1024 * 1024
 const maxArchiveEntries = 256
@@ -175,73 +174,28 @@ export async function parseLltArchive(bytes, signal) {
   return parseLltFiles(files)
 }
 
-async function readResponse(response) {
-  if (!response.ok) throw new Error('路路通数据下载失败')
-  if (Number(response.headers.get('content-length')) > maxArchiveBytes) throw new Error('路路通数据包过大')
-  const chunks = []
-  let size = 0
-  for await (const chunk of response.body) {
-    size += chunk.length
-    if (size > maxArchiveBytes) throw new Error('路路通数据包过大')
-    chunks.push(chunk)
-  }
-  return Buffer.concat(chunks)
-}
-
 export function createLltLoader(fetchImpl = fetch) {
   let cached
   let pending
-  let refreshAt = 0
-  return async function load() {
-    if (Date.now() < refreshAt) return cached
+  let lastDownloadAt = 0
+  return async function load({ refresh = false } = {}) {
     if (pending) return pending
+    const forceDownload = cached && Date.now() - lastDownloadAt >= forceDownloadInterval
+    if (cached && !refresh && !forceDownload) return cached
     pending = (async () => {
-      const loadSignal = AbortSignal.timeout(90000)
-      const requestOptions = timeout => ({
-        signal: AbortSignal.any([loadSignal, AbortSignal.timeout(timeout)]),
-        redirect: 'error',
-      })
       try {
-        let manifestBytes
-        try {
-          manifestBytes = await readResponse(await fetchImpl(
-            `${base}/android.ver`, requestOptions(15000),
-          ))
-        } catch {
-          // 官方备用源的 manifest 长期未更新，直接以包内 ver.txt 为准。
-          const archive = await readResponse(await fetchImpl(
-            archiveFallback, requestOptions(60000),
-          ))
-          cached = await parseLltArchive(archive, loadSignal)
-        }
-        if (manifestBytes) {
-          const manifest = manifestBytes.toString('utf8')
-            .replace(/^\uFEFF/, '').replace('"name": 应用宝"', '"name": "应用宝"')
-          const version = JSON.parse(manifest).version?.data
-          if (typeof version !== 'string' || !/^\d{8}$/.test(version)) throw new Error('路路通版本响应异常')
-          if (cached?.version !== version) {
-            let archive
-            try {
-              archive = await readResponse(await fetchImpl(
-                `${base}/an.db`, requestOptions(60000),
-              ))
-            } catch {
-              archive = await readResponse(await fetchImpl(
-                archiveFallback, requestOptions(60000),
-              ))
-            }
-            const next = await parseLltArchive(archive, loadSignal)
-            if (next.version !== version) throw new Error('路路通正在更新数据，请稍后重试')
-            cached = next
-          }
-        }
+        const next = await downloadLltDatabase(fetchImpl, parseLltArchive, cached?.version, forceDownload)
+        if (!next) return cached
         for (const item of supplement.trains) {
-          if (!cached.trains.has(item.train)) cached.trains.set(item.train, item)
+          if (!next.trains.has(item.train)) next.trains.set(item.train, item)
         }
-        refreshAt = Date.now() + 3600000
+        cached = next
+        lastDownloadAt = Date.now()
         return cached
+      } catch (error) {
+        if (cached) return cached
+        throw error
       } finally {
-        // 仅缓存成功结果；下载失败后，刷新页面或再次查询应立即重试。
         pending = null
       }
     })()
