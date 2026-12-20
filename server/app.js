@@ -18,7 +18,7 @@ app.use((req, res, next) => {
 
 import userRoutes from "./routes/user.js";
 import ticketRoutes from "./routes/ticket.js";
-import { installRailwayRoutes } from "./railway.js";
+import { initializeRailwayData, installRailwayRoutes } from "./railway.js";
 
 app.use("/api/user", userRoutes);
 app.use("/api/ticket", ticketRoutes);
@@ -33,4 +33,5 @@ export default app;
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) app.listen(3000, "127.0.0.1", () => {
     console.log("后端运行：http://localhost:3000");
+    initializeRailwayData();
 });

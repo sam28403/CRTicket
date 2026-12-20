@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
 import path from 'node:path'
 import express from 'express'
-import { installRailwayRoutes } from './dist/railway.js'
+import { initializeRailwayData, installRailwayRoutes } from './dist/railway.js'
 import metadata from './package.json' with { type: 'json' }
 
 const origin = 'crticket://app'
@@ -24,6 +24,7 @@ async function start() {
   service.use(express.static(path.join(import.meta.dirname, 'dist', 'web')))
   const server = service.listen(0, '127.0.0.1')
   await once(server, 'listening')
+  initializeRailwayData()
   app.on('will-quit', () => server.close())
   const base = 'http://127.0.0.1:' + server.address().port
   protocol.handle('crticket', request => {

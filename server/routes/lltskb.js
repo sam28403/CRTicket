@@ -3,7 +3,7 @@ import supplement from '../db/llt-offline.json' with { type: 'json' }
 import { applyLltTrainSegments } from './lltTrainSegments.js'
 import { downloadLltDatabase, maxArchiveBytes } from './lltDownload.js'
 
-const forceDownloadInterval = 7 * 24 * 60 * 60 * 1000
+const checkInterval = 7 * 24 * 60 * 60 * 1000
 const maxFileBytes = 4 * 1024 * 1024
 const maxUncompressedBytes = 32 * 1024 * 1024
 const maxArchiveEntries = 256
@@ -177,28 +177,34 @@ export async function parseLltArchive(bytes, signal) {
 export function createLltLoader(fetchImpl = fetch) {
   let cached
   let pending
-  let lastDownloadAt = 0
+  let checkedAt = 0
+  let validator
   return async function load({ refresh = false } = {}) {
-    if (pending) return pending
-    const forceDownload = cached && Date.now() - lastDownloadAt >= forceDownloadInterval
-    if (cached && !refresh && !forceDownload) return cached
-    pending = (async () => {
-      try {
-        const next = await downloadLltDatabase(fetchImpl, parseLltArchive, cached?.version, forceDownload)
-        if (!next) return cached
-        for (const item of supplement.trains) {
-          if (!next.trains.has(item.train)) next.trains.set(item.train, item)
+    if (cached && !refresh && Date.now() - checkedAt < checkInterval) return cached
+    if (!pending) {
+      pending = (async () => {
+        try {
+          const result = await downloadLltDatabase(fetchImpl, parseLltArchive, cached?.version, validator)
+          if (!result.unchanged) {
+            const next = result.database
+            for (const item of supplement.trains) {
+              if (!next.trains.has(item.train)) next.trains.set(item.train, item)
+            }
+            cached = next
+            validator = result.validator
+          }
+          checkedAt = Date.now()
+          return cached
+        } catch (error) {
+          if (cached) return cached
+          throw error
+        } finally {
+          pending = null
         }
-        cached = next
-        lastDownloadAt = Date.now()
-        return cached
-      } catch (error) {
-        if (cached) return cached
-        throw error
-      } finally {
-        pending = null
-      }
-    })()
+      })()
+    }
+    // 已有数据的普通查询不必等待后台核对完成；手动刷新等待同一请求。
+    if (!refresh && cached) return cached
     return pending
   }
 }

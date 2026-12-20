@@ -7,7 +7,7 @@
   "main": "main.js",
   "devDependencies": {
     "@electron/packager": "20.3.1",
-    "electron": "45.8.1",
+    "electron": "45.8.2",
     "innosetup": "6.4.1",
     "png-to-ico": "3.0.2",
     "pngjs": "7.0.0"

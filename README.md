@@ -1,5 +1,13 @@
 # CR Ticket Maker
 
+[![Web / PC Release](https://img.shields.io/github/v/release/sam28403/CRTicket?style=flat-square&label=Web%20%2F%20PC)](https://github.com/sam28403/CRTicket/releases/latest)
+[![Android Release](https://img.shields.io/github/v/release/sam28403/CRTicket-Android?style=flat-square&label=Android)](https://github.com/sam28403/CRTicket-Android/releases/latest)
+
+[![Web Deploy](https://img.shields.io/github/actions/workflow/status/sam28403/CRTicket/deploy-to-pages-repo.yml?branch=main&style=flat-square&label=Web%20Deploy)](https://github.com/sam28403/CRTicket/actions/workflows/deploy-to-pages-repo.yml)
+[![PC CI](https://img.shields.io/github/actions/workflow/status/sam28403/CRTicket/desktop.yml?branch=main&style=flat-square&label=PC%20CI)](https://github.com/sam28403/CRTicket/actions/workflows/desktop.yml)
+[![Android CI](https://img.shields.io/github/actions/workflow/status/sam28403/CRTicket-Android/ci.yml?branch=master&style=flat-square&label=Android%20CI)](https://github.com/sam28403/CRTicket-Android/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/actions/workflow/status/sam28403/CRTicket/release.yml?style=flat-square&label=Release)](https://github.com/sam28403/CRTicket/actions/workflows/release.yml)
+
 用于生成 CR 样式车票的 Web 应用，支持车票导出、历史记录、余票监控、车次查询和车站大屏。
 
 **生成的车票仅供展示，不能作为乘车凭证。**

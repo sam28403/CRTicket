@@ -7,7 +7,7 @@ import { DesktopUpdate } from '@/components/desktopUpdate.js'
 import ThemeSelect from '@/components/ThemeSelect.vue'
 import TicketStory from '@/components/overview/TicketStory.vue'
 import FeatureChapters from '@/components/overview/FeatureChapters.vue'
-import AndroidPreview from '@/components/overview/AndroidPreview.vue'
+import DownloadPreview from '@/components/overview/DownloadPreview.vue'
 import GitHubButton from '@/components/overview/GitHubButton.vue'
 import { vScrollReveal } from '@/components/overview/scrollReveal.js'
 </script>
@@ -47,7 +47,7 @@ import { vScrollReveal } from '@/components/overview/scrollReveal.js'
       </section>
       <div ref="story"><TicketStory /></div>
       <FeatureChapters />
-      <AndroidPreview v-scroll-reveal />
+      <DownloadPreview v-scroll-reveal />
       <footer>
         <div v-scroll-reveal>
           <h2>下一张，写下你的行程。</h2>

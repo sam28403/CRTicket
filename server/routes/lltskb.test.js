@@ -116,22 +116,21 @@ test('拒绝损坏数据，里程倒退的记录不参与补全', () => {
   assert.throws(() => parseLltFiles(badIndex))
 })
 
-test('更新包下载合并并发请求、兼容 manifest 格式错误，缓存解析结果', async () => {
+test('直接下载更新包、合并并发请求并缓存解析结果', async () => {
   let calls = 0
   const load = createLltLoader(async url => {
     calls++
-    return new Response(url.endsWith('android.ver') ? '\uFEFF{"version":{"data":"20261004"},"market":[{"name": 应用宝"}]}' : archivedFixture)
+    assert.equal(url, 'http://down.lltskb.com/an.db')
+    return new Response(archivedFixture)
   })
   const [first, second] = await Promise.all([load(), load()])
   assert.equal(first, second)
   assert.equal(await load(), first)
-  assert.equal(calls, 2)
+  assert.equal(calls, 1)
 })
 
 test('路路通补录车次按各自开行日进入车次列表和离线车站查询', async () => {
-  const load = createLltLoader(async url => new Response(url.endsWith('android.ver')
-    ? '{"version":{"data":"20261004"}}'
-    : archivedFixture))
+  const load = createLltLoader(async () => new Response(archivedFixture))
   const database = await load()
 
   const calendar = [
@@ -167,76 +166,70 @@ test('路路通补录车次按各自开行日进入车次列表和离线车站�
 
 const dayMs = 24 * 60 * 60 * 1000
 
-test('普通查询使用缓存，手动刷新发现新版后从成功下载时重新计算七天', async context => {
+test('304 不重复下载，成功检查后重新计算七天，过期查询在后台检查', async context => {
   let now = Date.now()
   context.mock.method(Date, 'now', () => now)
-  const urls = []
+  const requests = []
   let version = '20261004'
-  const load = createLltLoader(async url => {
-    urls.push(url.split('/').at(-1))
-    if (url.endsWith('android.ver')) return Response.json({ version: { data: version } })
-    return new Response(await zipFiles({ ...fixture(), 'ver.txt': Buffer.from(version) }))
+  let etag = '"archive1"'
+  const load = createLltLoader(async (url, options) => {
+    requests.push([url, options.headers?.['If-None-Match']])
+    if (options.headers?.['If-None-Match'] === etag) return new Response(null, { status: 304 })
+    return new Response(await zipFiles({ ...fixture(), 'ver.txt': Buffer.from(version) }), { headers: { etag } })
   })
-  await load()
-  urls.length = 0
+  const first = await load()
+  requests.length = 0
   now += dayMs
   await load()
-  assert.deepEqual(urls, [])
-  await load({ refresh: true })
-  assert.deepEqual(urls, ['android.ver'])
-  version = '20261005'
-  assert.equal((await load({ refresh: true })).version, version)
-  assert.deepEqual(urls, ['android.ver', 'android.ver', 'an.db'])
-  urls.length = 0
+  assert.deepEqual(requests, [])
+  assert.equal(await load({ refresh: true }), first)
+  assert.deepEqual(requests, [['http://down.lltskb.com/an.db', '"archive1"']])
+  requests.length = 0
   now += 7 * dayMs - 1
   await load()
-  assert.deepEqual(urls, [])
+  assert.deepEqual(requests, [])
   now++
-  await Promise.all([load(), load({ refresh: true })])
-  await load()
-  assert.deepEqual(urls, ['an.db'])
+  etag = '"archive2"'
+  const background = load()
+  const refreshing = load({ refresh: true })
+  assert.equal(await background, first)
+  const updated = await refreshing
+  assert.equal(updated.version, first.version)
+  assert.notEqual(updated, first)
+  assert.equal(await load(), updated)
+  assert.deepEqual(requests, [['http://down.lltskb.com/an.db', '"archive1"']])
+  version = '20261005'
+  etag = '"archive3"'
+  assert.equal((await load({ refresh: true })).version, version)
 })
 
-test('版本清单滞后时首次加载和满七天强制下载均采用新包，失败和降级不重置计时', async context => {
+test('手动检查采用新包，后台检查失败和降级不重置计时', async context => {
   let now = Date.now()
   context.mock.method(Date, 'now', () => now)
   const old = await zipFiles({ ...fixture(), 'ver.txt': Buffer.from('20261218') })
   const latest = await zipFiles({ ...fixture(), 'ver.txt': Buffer.from('20261225') })
   let archive = old
-  const fetchData = async url => {
+  const fetchData = async () => {
     if (!archive) throw new Error('offline')
-    return new Response(url.endsWith('android.ver')
-      ? '{"version":{"data":"20261218"}}'
-      : archive)
+    return new Response(archive)
   }
   const load = createLltLoader(fetchData)
   assert.equal((await load()).version, '20261218')
   archive = latest
   assert.equal((await createLltLoader(fetchData)()).version, '20261225')
-  now += 7 * dayMs - 1
-  assert.equal((await load({ refresh: true })).version, '20261218')
-  now++
-  const refreshed = await load()
+  const refreshed = await load({ refresh: true })
   assert.equal(refreshed.version, '20261225')
   assert.equal(refreshed.trains.get('G1').stops.length, 3)
   archive = null
   now += 7 * dayMs
   assert.equal(await load(), refreshed)
+  assert.equal(await load({ refresh: true }), refreshed)
   archive = old
   assert.equal(await load(), refreshed)
+  assert.equal(await load({ refresh: true }), refreshed)
   archive = latest
-  assert.notEqual(await load(), refreshed)
-})
-
-test('数据包落后于版本清单时拒绝加载并允许立即重试', async () => {
-  let calls = 0
-  const load = createLltLoader(async url => {
-    calls++
-    return new Response(url.endsWith('android.ver') ? '{"version":{"data":"20261005"}}' : archivedFixture)
-  })
-  await assert.rejects(load(), /正在更新/)
-  await assert.rejects(load(), /正在更新/)
-  assert.equal(calls, 8)
+  assert.equal(await load(), refreshed)
+  assert.notEqual(await load({ refresh: true }), refreshed)
 })
 
 test('下载超时后立即重新下载，失败与重试期间仍合并并发请求', async () => {
@@ -245,9 +238,7 @@ test('下载超时后立即重新下载，失败与重试期间仍合并并发�
   const load = createLltLoader(async url => {
     urls.push(url)
     if (timedOut) throw new DOMException('下载超时', 'TimeoutError')
-    return new Response(url.endsWith('android.ver')
-      ? '{"version":{"data":"20261004"}}'
-      : archivedFixture)
+    return new Response(archivedFixture)
   })
 
   const failures = await Promise.allSettled([load(), load()])
@@ -255,7 +246,7 @@ test('下载超时后立即重新下载，失败与重试期间仍合并并发�
     assert.equal(result.status, 'rejected')
     assert.equal(result.reason.name, 'TimeoutError')
   }
-  assert.equal(urls.length, 4)
+  assert.equal(urls.length, 3)
 
   timedOut = false
   const [first, second] = await Promise.all([load(), load()])
@@ -263,11 +254,9 @@ test('下载超时后立即重新下载，失败与重试期间仍合并并发�
   assert.equal(second, first)
   assert.equal(await load(), first)
   assert.deepEqual(urls, [
-    'http://down.lltskb.com/android.ver',
-    'http://223.107.87.50:8011/an.db',
     'http://down.lltskb.com/an.db',
+    'http://223.107.87.50:8011/an.db',
     'https://api.github.com/repos/sam28403/CRTicket-Android/contents/data?ref=master',
-    'http://down.lltskb.com/android.ver',
     'http://down.lltskb.com/an.db',
   ])
 })
@@ -286,21 +275,15 @@ function delayedArchive(signal) {
   }))
 }
 
-test('数据包独立计时，慢速响应体不会被版本请求的时限中断', async context => {
-  const timeout = AbortSignal.timeout
-  context.mock.method(AbortSignal, 'timeout', milliseconds =>
-    timeout(milliseconds === 15000 ? 20 : 2000))
+test('慢速响应体完整下载', async () => {
   const urls = []
   const load = createLltLoader(async (url, options) => {
     urls.push(url)
-    return url.endsWith('android.ver')
-      ? new Response('{"version":{"data":"20261004"}}')
-      : delayedArchive(options.signal)
+    return delayedArchive(options.signal)
   })
 
   assert.equal((await load()).version, '20261004')
   assert.deepEqual(urls, [
-    'http://down.lltskb.com/android.ver',
     'http://down.lltskb.com/an.db',
   ])
 })
@@ -317,9 +300,6 @@ test('官方源超时会中断响应体，GitHub 仍可独立请求，失败后�
     if (url.startsWith('https://api.github.com/')) {
       githubCalls++
       return Response.json([])
-    }
-    if (url.endsWith('android.ver')) {
-      return new Response('{"version":{"data":"20261004"}}')
     }
     if (!slow) return new Response(archivedFixture)
     if (url.startsWith('http://down.lltskb.com')) throw new TypeError('fetch failed')
@@ -359,9 +339,7 @@ test('单条车次开行日期倒置时保留时刻和里程，其余车次仍�
   second.set([0x6b, 0x52, 0x54, 0x09, 0x6c, 0x52, 0x54, 0x09], 5)
   files['T0.dat'] = Buffer.concat([first, second])
 
-  const load = createLltLoader(async url => url.endsWith('android.ver')
-    ? new Response('{"version":{"data":"20261212"}}')
-    : new Response(await zipFiles(files)))
+  const load = createLltLoader(async () => new Response(await zipFiles(files)))
   const database = await load()
   assert.equal(database.version, '20261212')
   const record = database.trains.get('G1012')
@@ -379,19 +357,31 @@ test('单条车次开行日期倒置时保留时刻和里程，其余车次仍�
   }
 })
 
-test('主版本接口不可达时读取官方备用包，并缓存包内版本', async () => {
+test('主下载源不可达时读取官方备用包，ETag 不跨来源使用', async () => {
   const urls = []
-  const load = createLltLoader(async url => {
-    urls.push(url)
-    if (url.endsWith('android.ver')) throw new TypeError('fetch failed')
-    return new Response(archivedFixture)
+  let fallbackFails = false
+  let primaryFails = true
+  const load = createLltLoader(async (url, options) => {
+    urls.push([url, options.headers?.['If-None-Match']])
+    if (url.includes('down.lltskb.com') && primaryFails || url.includes('223.107.87.50') && fallbackFails) {
+      throw new TypeError('fetch failed')
+    }
+    return new Response(archivedFixture, { headers: { etag: '"source"' } })
   })
   const database = await load()
   assert.equal(database.version, '20261004')
   assert.ok(database.trains.has('V4'))
   assert.ok(database.trains.has('V24'))
   await load()
-  assert.deepEqual(urls, ['http://down.lltskb.com/android.ver', 'http://223.107.87.50:8011/an.db'])
+  fallbackFails = true
+  primaryFails = false
+  await load({ refresh: true })
+  assert.deepEqual(urls, [
+    ['http://down.lltskb.com/an.db', undefined],
+    ['http://223.107.87.50:8011/an.db', undefined],
+    ['http://223.107.87.50:8011/an.db', '"source"'],
+    ['http://down.lltskb.com/an.db', undefined],
+  ])
 })
 
 test('官方主包损坏、备用包下载失败时自动选用 GitHub 最新数据库并校验版本', async () => {
@@ -400,7 +390,6 @@ test('官方主包损坏、备用包下载失败时自动选用 GitHub 最新数
   const urls = []
   const load = createLltLoader(async url => {
     urls.push(url)
-    if (url.endsWith('android.ver')) return Response.json({ version: { data: '20261218' } })
     if (url.endsWith('/an.db')) {
       return url.includes('down.lltskb.com') ? new Response('bad zip') : new Response(null, { status: 503 })
     }
@@ -422,7 +411,6 @@ test('官方主包损坏、备用包下载失败时自动选用 GitHub 最新数
   assert.equal(concurrent, database)
   assert.ok(database.trains.has('V4'))
   assert.deepEqual(urls, [
-    'http://down.lltskb.com/android.ver',
     'http://down.lltskb.com/an.db',
     'http://223.107.87.50:8011/an.db',
     'https://api.github.com/repos/sam28403/CRTicket-Android/contents/data?ref=master',
@@ -435,9 +423,7 @@ test('GitHub 最新文件落后于已有缓存时不下载旧包', async () => {
   const urls = []
   const load = createLltLoader(async url => {
     urls.push(url)
-    if (!offline) return url.endsWith('android.ver')
-      ? Response.json({ version: { data: '20261004' } })
-      : new Response(archivedFixture)
+    if (!offline) return new Response(archivedFixture)
     if (url.startsWith('http:')) throw new Error('offline')
     return Response.json([{ type: 'file', name: '20261003.db' }])
   })

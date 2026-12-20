@@ -13,18 +13,22 @@ GitHub Pages 不支持的地址统一回到展示首页。账户页和历史页�
 首页右上角提供圆形 GitHub 图标按钮，指向 `https://github.com/sam28403/CRTicket`。
 图标使用 SVG 并跟随按钮文字颜色，兼容亮暗主题。
 
-从“车次与车站”起，章节说明、演示框、双卡模块、Android 模块和页尾内容
+从“车次与车站”起，章节说明、演示框、双卡模块、Android 和 PC 下载模块及页尾内容
 在首次进入视口时以 650ms 淡入并向上浮现 24px，不改变布局占位。
 行程档案沿用原有切页动画。减少动态效果偏好或不支持 IntersectionObserver 时
 直接显示内容；键盘聚焦也会立即显示目标，离开页面时清理观察器。
 已在浏览器验证滚动触发及行程档案不受影响，GitHub Pages 构建通过。
 
-“下一张，写下你的行程。”上方新增 Android 模块。
+“下一张，写下你的行程。”上方展示 Android 和 PC 下载模块。
 截图使用 public/Phone_Light.PNG 或 public/Phone_Dark.PNG（注意文件名大小写），
 跟随项目解析后的亮暗主题自动切换，资源路径使用 BASE_URL。
-“查看项目”指向 CRTicket-Android 仓库，“下载最新版本”指向其 releases/latest。
-桌面图片与按钮并排，手机改为单列，按钮无下划线。
-Android 模块顶部间距为 24px，上方双卡模块不再叠加底部留白。
+“查看Android项目”指向 CRTicket-Android 仓库，“下载Android版本”指向其 releases/latest。
+同一板块展示正式版支持的 Windows x64、ARM64（EXE）、
+macOS ARM64（Apple Silicon，DMG）及 Linux x64、ARM64（DEB）。
+“下载PC版本”指向 CRTicket 仓库的 releases/latest 页面。
+宽屏下截图与标题、按钮及平台列表并排，窄屏改为单列，按钮无下划线。
+统一标题为“客户端已准备好”，下载按钮分别标明 Android 和 PC 版本。
+下载模块顶部间距为 24px，上方双卡模块不再叠加底部留白。
 章节说明使用模块全部可用宽度，不再限制为 820px。
 全局暗色链接样式排除 el-button，避免覆盖按钮文字配色；
 余票演示暗色默认卡片边框为白色，售罄、仅无座及充足余票的语义边框色保留。
