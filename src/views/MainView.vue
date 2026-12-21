@@ -1,5 +1,5 @@
 <template>
-  <UpdateLogDialog v-model="updateLogVisible" />
+  <UpdateLogDialog v-if="!announcementOpen" v-model="updateLogVisible" />
   <Teleport to="#home-mobile-navigation" :disabled="!isMobilePreview" defer>
     <nav class="home-navigation page-header-actions" aria-label="页面导航">
       <BackButton />
@@ -256,6 +256,7 @@
 
 <script setup>
 import { version as appVersion } from '../../package.json'
+import { announcementOpen } from '@/utils/announcement.js'
 import UpdateLogDialog from '@/components/UpdateLogDialog.vue'
 import BackButton from '@/components/BackButton.vue'
 import ThemeSelect from '@/components/ThemeSelect.vue'

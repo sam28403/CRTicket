@@ -23,6 +23,14 @@
 
 Android 客户端已独立维护，见 [CRTicket-Android](https://github.com/sam28403/CRTicket-Android)。
 
+## 支持本项目
+
+CRTicket 是一个免费开源项目，目前不接受任何形式的赞赏。
+
+如果您喜欢这个项目，欢迎将它分享给身边的好友和铁路爱好者。您的标星、下载、反馈和代码贡献，都是对本项目最大的支持！
+
+您也可以通过我的 [YouTube 频道](https://www.youtube.com/@samlab666) 关注更多铁路相关内容。
+
 ## 主要功能
 
 - 自定义车票信息和背景，导出 PNG 或 PDF。

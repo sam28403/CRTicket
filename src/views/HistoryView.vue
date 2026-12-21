@@ -26,7 +26,7 @@
             @save="saveTicket"
           />
           <div v-if="userStore.isLogin">
-            <el-backtop :right="20" :bottom="72" />
+            <el-backtop :right="20" :bottom="backtopBottom" />
             <el-card class="user-card">
               <div class="card-container">
                 <el-button v-if="!isDesktop" type="danger" size="large" class="signout-top-right" @click="logout()">
@@ -176,6 +176,7 @@
 
 
 <script setup>
+import { backtopBottom } from '@/utils/announcement.js'
 import { isDesktop } from '@/config/deploy.js'
 import ThemeSelect from '@/components/ThemeSelect.vue'
 import TicketRecordDialog from '@/components/TicketRecordDialog.vue'

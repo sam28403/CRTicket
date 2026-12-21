@@ -1,4 +1,5 @@
 <script setup>
+import { backtopBottom } from '@/utils/announcement.js'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ArrowRight, Refresh } from '@element-plus/icons-vue'
@@ -100,7 +101,7 @@ watch([file, revision], async ([name, version], previous, onCleanup) => {
         <ArticleText v-else :fragment="block.fragment" />
       </template>
     </article>
-    <el-backtop :right="20" :bottom="72" />
+    <el-backtop :right="20" :bottom="backtopBottom" />
   </main>
 </template>
 
