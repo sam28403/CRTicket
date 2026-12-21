@@ -100,7 +100,7 @@ watch([file, revision], async ([name, version], previous, onCleanup) => {
         <ArticleText v-else :fragment="block.fragment" />
       </template>
     </article>
-    <el-backtop />
+    <el-backtop :right="20" :bottom="72" />
   </main>
 </template>
 

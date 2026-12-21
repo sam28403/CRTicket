@@ -26,7 +26,7 @@
             @save="saveTicket"
           />
           <div v-if="userStore.isLogin">
-            <el-backtop :right="20" :bottom="20" />
+            <el-backtop :right="20" :bottom="72" />
             <el-card class="user-card">
               <div class="card-container">
                 <el-button v-if="!isDesktop" type="danger" size="large" class="signout-top-right" @click="logout()">
