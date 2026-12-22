@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import express from 'express'
+import lcrRules from '../../data/lcr-offline-rules.json' with { type: 'json' }
+import { loadLcrOfflineDatabase } from '../db/lcrOffline.js'
 import {
   createLltTrainsRouter,
   findLltTrainCandidates,
@@ -8,6 +10,20 @@ import {
   runsOnDate,
   validListDate,
 } from './lltTrains.js'
+
+test('老中铁路离线快照的开行日期与生成规则一致', async () => {
+  const { trains } = await loadLcrOfflineDatabase()
+  const records = [...trains.values()]
+  assert.deepEqual(
+    [...new Set(records.map(row => row.train))].sort(),
+    Object.keys(lcrRules.trains).sort(),
+  )
+  for (const { train, schedule } of records) {
+    const { startDate = lcrRules.startDate, endDate = lcrRules.endDate } = lcrRules.trains[train]
+    assert.equal(schedule.startDate, startDate, train)
+    assert.equal(schedule.endDate, endDate, train)
+  }
+})
 
 const daily = { startDate: '2026-09-24', endDate: '2026-10-10', rule: null }
 const stops = [
