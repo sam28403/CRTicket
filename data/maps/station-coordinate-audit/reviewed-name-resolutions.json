@@ -1,4 +1,34 @@
 {
+  "黄骅南": {
+    "selectedId": "node/11297399866",
+    "includeStationSuffixes": true,
+    "reason": "同名节点 1668282547 的运营方为国家能源投资集团，衡港高铁选取其东南侧节点。",
+    "sources": [
+      "https://www.openstreetmap.org/node/11297399866",
+      "https://www.hebtv.com/0/0rmhlm/sydw/zw/hbfc/12657580.shtml"
+    ],
+    "verificationFile": "raw/CN.json.gz"
+  },
+  "黄骅东": {
+    "selectedId": "node/11297405062",
+    "includeStationSuffixes": true,
+    "reason": "选取羊二庄镇南侧节点，排除标有黄万铁路里程的节点 8410555586。",
+    "sources": [
+      "https://www.openstreetmap.org/node/11297405062",
+      "https://www.hebtv.com/0/0rmhlm/sydw/zw/hbfc/12657580.shtml"
+    ],
+    "verificationFile": "raw/CN.json.gz"
+  },
+  "黄骅港": {
+    "selectedId": "node/11297405064",
+    "includeStationSuffixes": true,
+    "reason": "采用用户指定的衡港高铁节点，排除标有朔黄铁路里程的节点 4021619860。",
+    "sources": [
+      "https://www.openstreetmap.org/node/11297405064",
+      "https://www.hebtv.com/0/0rmhlm/sydw/zw/hbfc/12657580.shtml"
+    ],
+    "verificationFile": "raw/CN.json.gz"
+  },
   "牟山": {
     "selectedId": "node/12401338765",
     "aliasOf": "牟山(在建)",

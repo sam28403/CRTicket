@@ -110,14 +110,16 @@ for (const region of ['CN', 'HK', 'LA']) {
 
 // 用户确认的别名单独留档，不改写 OSM 原始标签；源对象仍须满足现役铁路筛选。
 for (const [name, resolution] of Object.entries(reviewedResolutions)) {
-  if (!resolution.aliasOf) continue
+  if (!resolution.aliasOf && !resolution.includeStationSuffixes) continue
   const record = records.get(resolution.selectedId)
-  if (!record || !record.aliases.some(alias => alias.name === normalizeName(resolution.aliasOf))) {
+  const sourceName = normalizeName(resolution.aliasOf || name)
+  if (!record || !record.aliases.some(alias => alias.name === sourceName)) {
     throw new Error(`Reviewed alias does not match its source station: ${name}`)
   }
   for (const alias of stationAliases({ alt_name: `${name};${name}站;${name}火车站` })) {
     if (!record.aliases.some(existing => existing.name === alias.name)) {
-      record.aliases.push({ ...alias, source: 'user-confirmed-alias' })
+      const source = resolution.aliasOf ? 'user-confirmed-alias' : 'reviewed-station-suffix'
+      record.aliases.push({ ...alias, source })
     }
   }
 }

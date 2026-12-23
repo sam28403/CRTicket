@@ -226346,6 +226346,61 @@
     "reason": "unique-source-location",
     "matchSource": "name"
   },
+  "黄骅东": {
+    "selectedId": "node/11297405062",
+    "sourceIds": [
+      "node/8410555586",
+      "node/11297405062"
+    ],
+    "reason": "reviewed-station-line-identity",
+    "matchSource": "name",
+    "evidence": {
+      "selectedId": "node/11297405062",
+      "includeStationSuffixes": true,
+      "reason": "选取羊二庄镇南侧节点，排除标有黄万铁路里程的节点 8410555586。",
+      "sources": [
+        "https://www.openstreetmap.org/node/11297405062",
+        "https://www.hebtv.com/0/0rmhlm/sydw/zw/hbfc/12657580.shtml"
+      ],
+      "verificationFile": "raw/CN.json.gz"
+    }
+  },
+  "黄骅东火车站": {
+    "selectedId": "node/11297405062",
+    "sourceIds": [
+      "node/11297405062"
+    ],
+    "reason": "reviewed-station-line-identity",
+    "matchSource": "reviewed-station-suffix",
+    "evidence": {
+      "selectedId": "node/11297405062",
+      "includeStationSuffixes": true,
+      "reason": "选取羊二庄镇南侧节点，排除标有黄万铁路里程的节点 8410555586。",
+      "sources": [
+        "https://www.openstreetmap.org/node/11297405062",
+        "https://www.hebtv.com/0/0rmhlm/sydw/zw/hbfc/12657580.shtml"
+      ],
+      "verificationFile": "raw/CN.json.gz"
+    }
+  },
+  "黄骅东站": {
+    "selectedId": "node/11297405062",
+    "sourceIds": [
+      "node/11297405062"
+    ],
+    "reason": "reviewed-station-line-identity",
+    "matchSource": "reviewed-station-suffix",
+    "evidence": {
+      "selectedId": "node/11297405062",
+      "includeStationSuffixes": true,
+      "reason": "选取羊二庄镇南侧节点，排除标有黄万铁路里程的节点 8410555586。",
+      "sources": [
+        "https://www.openstreetmap.org/node/11297405062",
+        "https://www.hebtv.com/0/0rmhlm/sydw/zw/hbfc/12657580.shtml"
+      ],
+      "verificationFile": "raw/CN.json.gz"
+    }
+  },
   "黄骅北": {
     "selectedId": "node/12066274835",
     "sourceIds": [
@@ -226354,29 +226409,118 @@
     "reason": "unique-source-location",
     "matchSource": "name"
   },
-  "黄骅南站": {
-    "selectedId": "node/1668282547",
+  "黄骅南": {
+    "selectedId": "node/11297399866",
     "sourceIds": [
-      "node/1668282547"
+      "node/1668282547",
+      "node/11297399866"
     ],
-    "reason": "unique-source-location",
-    "matchSource": "alt_name"
+    "reason": "reviewed-station-line-identity",
+    "matchSource": "name",
+    "evidence": {
+      "selectedId": "node/11297399866",
+      "includeStationSuffixes": true,
+      "reason": "同名节点 1668282547 的运营方为国家能源投资集团，衡港高铁选取其东南侧节点。",
+      "sources": [
+        "https://www.openstreetmap.org/node/11297399866",
+        "https://www.hebtv.com/0/0rmhlm/sydw/zw/hbfc/12657580.shtml"
+      ],
+      "verificationFile": "raw/CN.json.gz"
+    }
+  },
+  "黄骅南火车站": {
+    "selectedId": "node/11297399866",
+    "sourceIds": [
+      "node/11297399866"
+    ],
+    "reason": "reviewed-station-line-identity",
+    "matchSource": "reviewed-station-suffix",
+    "evidence": {
+      "selectedId": "node/11297399866",
+      "includeStationSuffixes": true,
+      "reason": "同名节点 1668282547 的运营方为国家能源投资集团，衡港高铁选取其东南侧节点。",
+      "sources": [
+        "https://www.openstreetmap.org/node/11297399866",
+        "https://www.hebtv.com/0/0rmhlm/sydw/zw/hbfc/12657580.shtml"
+      ],
+      "verificationFile": "raw/CN.json.gz"
+    }
+  },
+  "黄骅南站": {
+    "selectedId": "node/11297399866",
+    "sourceIds": [
+      "node/1668282547",
+      "node/11297399866"
+    ],
+    "reason": "reviewed-station-line-identity",
+    "matchSource": "reviewed-station-suffix",
+    "evidence": {
+      "selectedId": "node/11297399866",
+      "includeStationSuffixes": true,
+      "reason": "同名节点 1668282547 的运营方为国家能源投资集团，衡港高铁选取其东南侧节点。",
+      "sources": [
+        "https://www.openstreetmap.org/node/11297399866",
+        "https://www.hebtv.com/0/0rmhlm/sydw/zw/hbfc/12657580.shtml"
+      ],
+      "verificationFile": "raw/CN.json.gz"
+    }
+  },
+  "黄骅港": {
+    "selectedId": "node/11297405064",
+    "sourceIds": [
+      "node/4021619860",
+      "node/11297405064"
+    ],
+    "reason": "reviewed-station-line-identity",
+    "matchSource": "name",
+    "evidence": {
+      "selectedId": "node/11297405064",
+      "includeStationSuffixes": true,
+      "reason": "采用用户指定的衡港高铁节点，排除标有朔黄铁路里程的节点 4021619860。",
+      "sources": [
+        "https://www.openstreetmap.org/node/11297405064",
+        "https://www.hebtv.com/0/0rmhlm/sydw/zw/hbfc/12657580.shtml"
+      ],
+      "verificationFile": "raw/CN.json.gz"
+    }
   },
   "黄骅港火车站": {
-    "selectedId": "node/4021619860",
+    "selectedId": "node/11297405064",
     "sourceIds": [
-      "node/4021619860"
+      "node/4021619860",
+      "node/11297405064"
     ],
-    "reason": "unique-source-location",
-    "matchSource": "alt_name"
+    "reason": "reviewed-station-line-identity",
+    "matchSource": "reviewed-station-suffix",
+    "evidence": {
+      "selectedId": "node/11297405064",
+      "includeStationSuffixes": true,
+      "reason": "采用用户指定的衡港高铁节点，排除标有朔黄铁路里程的节点 4021619860。",
+      "sources": [
+        "https://www.openstreetmap.org/node/11297405064",
+        "https://www.hebtv.com/0/0rmhlm/sydw/zw/hbfc/12657580.shtml"
+      ],
+      "verificationFile": "raw/CN.json.gz"
+    }
   },
   "黄骅港站": {
-    "selectedId": "node/4021619860",
+    "selectedId": "node/11297405064",
     "sourceIds": [
-      "node/4021619860"
+      "node/4021619860",
+      "node/11297405064"
     ],
-    "reason": "unique-source-location",
-    "matchSource": "alt_name"
+    "reason": "reviewed-station-line-identity",
+    "matchSource": "reviewed-station-suffix",
+    "evidence": {
+      "selectedId": "node/11297405064",
+      "includeStationSuffixes": true,
+      "reason": "采用用户指定的衡港高铁节点，排除标有朔黄铁路里程的节点 4021619860。",
+      "sources": [
+        "https://www.openstreetmap.org/node/11297405064",
+        "https://www.hebtv.com/0/0rmhlm/sydw/zw/hbfc/12657580.shtml"
+      ],
+      "verificationFile": "raw/CN.json.gz"
+    }
   },
   "黄骅火车站": {
     "selectedId": "node/4021611202",

@@ -24,6 +24,24 @@ const json = async name => JSON.parse(await readFile(new URL(name, auditRoot), '
 const catalog = JSON.parse(gunzipSync(await readFile(new URL('catalog.json.gz', auditRoot))))
 const records = new Map(catalog.map(record => [record.id, record]))
 const provenance = await json('coordinate-provenance.json')
+
+test('衡港高铁全线站名可定位，黄骅三站的别名指向对应高铁节点', () => {
+  for (const name of ['衡水北', '武邑', '阜城南', '交河', '泊头西', '泊头东', '沧州西', '沧州东']) {
+    assert.ok(coordinates[name], name)
+  }
+  const stations = {
+    黄骅南: 11297399866,
+    黄骅东: 11297405062,
+    黄骅港: 11297405064,
+  }
+  for (const [name, id] of Object.entries(stations)) {
+    const node = records.get(`node/${id}`)
+    for (const suffix of ['', '站', '火车站']) {
+      assert.equal(provenance[name + suffix].selectedId, node.id)
+      assert.deepEqual(coordinates[name + suffix], node.coordinates)
+    }
+  }
+})
 const summary = await json('summary.json')
 const rawById = new Map()
 for (const region of ['CN', 'HK', 'LA']) {
