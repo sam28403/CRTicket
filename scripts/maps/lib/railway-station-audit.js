@@ -109,7 +109,11 @@ export function featureCoordinates(element) {
   return weight > 0 ? unproject([x / weight, y / weight]) : null
 }
 
-export const normalizeName = name => String(name).normalize('NFKC').replace(/\s+/g, ' ').trim()
+export const normalizeName = name => String(name)
+  .normalize('NFKC')
+  .replace(/\s+/g, ' ')
+  .trim()
+  .replace(/\s*\(\s*在建\s*\)$/, '')
 
 export function stationAliases(tags, simplifications = {}) {
   const aliases = new Map()

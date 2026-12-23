@@ -1,4 +1,12 @@
 {
+  "牟山": {
+    "selectedId": "node/12401338765",
+    "aliasOf": "牟山(在建)",
+    "matchReason": "llt-station-name",
+    "reason": "路路通 20261230 使用牟山，位置对应宁波余姚靠近绍兴的萧甬铁路牟山站，沿用原节点坐标。",
+    "sources": ["https://www.openstreetmap.org/node/12401338765"],
+    "verificationFile": "raw/CN.json.gz"
+  },
   "新桥": {
     "selectedId": "node/7742242697",
     "matchReason": "user-confirmed-osm-identity",

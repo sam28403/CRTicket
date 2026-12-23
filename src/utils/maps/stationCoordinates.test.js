@@ -5,7 +5,19 @@ import { gunzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
 import coordinates, { historicalStationCoordinates } from './stationCoordinates.js'
 import { stationMapLocation } from './stationLocationMap.js'
-import { acceptedRailwayTypes, classifyFacility, featureCoordinates } from '../../../scripts/maps/lib/railway-station-audit.js'
+import {
+  acceptedRailwayTypes, classifyFacility, featureCoordinates, normalizeName
+} from '../../../scripts/maps/lib/railway-station-audit.js'
+
+test('坐标站名移除半角和全角在建后缀，保留其他括注', () => {
+  assert.equal(normalizeName('牟山(在建)'), '牟山')
+  assert.equal(normalizeName('如皋西（在建）'), '如皋西')
+  assert.equal(normalizeName('107km(哈达河)线路所'), '107km(哈达河)线路所')
+  for (const name of ['如皋西', '牟山', '蓬莱机场']) {
+    assert.ok(coordinates[name])
+    assert.equal(coordinates[name + '(在建)'], undefined)
+  }
+})
 
 const auditRoot = new URL('../../../data/maps/station-coordinate-audit/', import.meta.url)
 const json = async name => JSON.parse(await readFile(new URL(name, auditRoot), 'utf8'))

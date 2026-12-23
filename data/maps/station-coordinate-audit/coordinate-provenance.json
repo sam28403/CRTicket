@@ -126078,7 +126078,7 @@
     "reason": "unique-source-location",
     "matchSource": "alt_name"
   },
-  "如皋西(在建)": {
+  "如皋西": {
     "selectedId": "node/11327619627",
     "sourceIds": [
       "node/11327619627"
@@ -177617,13 +177617,59 @@
     "reason": "unique-source-location",
     "matchSource": "name"
   },
-  "牟山(在建)": {
+  "牟山": {
     "selectedId": "node/12401338765",
     "sourceIds": [
       "node/12401338765"
     ],
-    "reason": "unique-source-location",
-    "matchSource": "name"
+    "reason": "llt-station-name",
+    "matchSource": "name",
+    "evidence": {
+      "selectedId": "node/12401338765",
+      "aliasOf": "牟山(在建)",
+      "matchReason": "llt-station-name",
+      "reason": "路路通 20261230 使用牟山，位置对应宁波余姚靠近绍兴的萧甬铁路牟山站，沿用原节点坐标。",
+      "sources": [
+        "https://www.openstreetmap.org/node/12401338765"
+      ],
+      "verificationFile": "raw/CN.json.gz"
+    }
+  },
+  "牟山火车站": {
+    "selectedId": "node/12401338765",
+    "sourceIds": [
+      "node/12401338765"
+    ],
+    "reason": "llt-station-name",
+    "matchSource": "user-confirmed-alias",
+    "evidence": {
+      "selectedId": "node/12401338765",
+      "aliasOf": "牟山(在建)",
+      "matchReason": "llt-station-name",
+      "reason": "路路通 20261230 使用牟山，位置对应宁波余姚靠近绍兴的萧甬铁路牟山站，沿用原节点坐标。",
+      "sources": [
+        "https://www.openstreetmap.org/node/12401338765"
+      ],
+      "verificationFile": "raw/CN.json.gz"
+    }
+  },
+  "牟山站": {
+    "selectedId": "node/12401338765",
+    "sourceIds": [
+      "node/12401338765"
+    ],
+    "reason": "llt-station-name",
+    "matchSource": "user-confirmed-alias",
+    "evidence": {
+      "selectedId": "node/12401338765",
+      "aliasOf": "牟山(在建)",
+      "matchReason": "llt-station-name",
+      "reason": "路路通 20261230 使用牟山，位置对应宁波余姚靠近绍兴的萧甬铁路牟山站，沿用原节点坐标。",
+      "sources": [
+        "https://www.openstreetmap.org/node/12401338765"
+      ],
+      "verificationFile": "raw/CN.json.gz"
+    }
   },
   "牟平": {
     "selectedId": "node/3315768037",
@@ -199525,7 +199571,7 @@
     "reason": "unique-source-location",
     "matchSource": "name"
   },
-  "蓬莱机场(在建)": {
+  "蓬莱机场": {
     "selectedId": "node/12721905848",
     "sourceIds": [
       "node/12721905848"

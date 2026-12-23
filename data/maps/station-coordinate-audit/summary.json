@@ -64,18 +64,18 @@
     "LA": 23
   },
   "unnamedObjects": 215,
-  "coordinateNames": 28449,
+  "coordinateNames": 28451,
   "userProvidedCoordinateNames": 9,
   "previousNames": 6939,
   "previousStatusCounts": {
-    "verified-within-50m": 6497,
+    "verified-within-50m": 6502,
     "corrected-over-1km": 60,
-    "updated-50m-to-1km": 102,
+    "updated-50m-to-1km": 103,
     "verified-historical-only": 35,
     "ambiguous": 88,
-    "unverified": 157
+    "unverified": 151
   },
-  "addedNames": 21822,
+  "addedNames": 21824,
   "ambiguousNames": 417,
   "officialStations": 3423,
   "officialMatched": 3379,

@@ -26885,10 +26885,20 @@
       113.5334218,
       23.3669262
     ],
-    "current": null,
-    "status": "unverified",
-    "distanceKm": null,
-    "candidates": []
+    "current": [
+      113.5336097,
+      23.3673491
+    ],
+    "status": "updated-50m-to-1km",
+    "distanceKm": 0.051,
+    "source": {
+      "selectedId": "node/12712348630",
+      "sourceIds": [
+        "node/12712348630"
+      ],
+      "reason": "unique-source-location",
+      "matchSource": "name:zh"
+    }
   },
   {
     "name": "佛塱站",
@@ -55016,10 +55026,20 @@
       113.4928069,
       23.3781927
     ],
-    "current": null,
-    "status": "unverified",
-    "distanceKm": null,
-    "candidates": []
+    "current": [
+      113.4928113,
+      23.3781985
+    ],
+    "status": "verified-within-50m",
+    "distanceKm": 0.001,
+    "source": {
+      "selectedId": "node/12712348631",
+      "sourceIds": [
+        "node/12712348631"
+      ],
+      "reason": "unique-source-location",
+      "matchSource": "name:zh"
+    }
   },
   {
     "name": "九圪塔",
@@ -75383,8 +75403,18 @@
       "sourceIds": [
         "node/12401338765"
       ],
-      "reason": "unique-source-location",
-      "matchSource": "name"
+      "reason": "llt-station-name",
+      "matchSource": "name",
+      "evidence": {
+        "selectedId": "node/12401338765",
+        "aliasOf": "牟山(在建)",
+        "matchReason": "llt-station-name",
+        "reason": "路路通 20261230 使用牟山，位置对应宁波余姚靠近绍兴的萧甬铁路牟山站，沿用原节点坐标。",
+        "sources": [
+          "https://www.openstreetmap.org/node/12401338765"
+        ],
+        "verificationFile": "raw/CN.json.gz"
+      }
     }
   },
   {
@@ -124971,10 +125001,20 @@
       113.570427,
       23.3154818
     ],
-    "current": null,
-    "status": "unverified",
-    "distanceKm": null,
-    "candidates": []
+    "current": [
+      113.5703904,
+      23.3155206
+    ],
+    "status": "verified-within-50m",
+    "distanceKm": 0.006,
+    "source": {
+      "selectedId": "node/12712348629",
+      "sourceIds": [
+        "node/12712348629"
+      ],
+      "reason": "unique-source-location",
+      "matchSource": "name:zh"
+    }
   },
   {
     "name": "新龙华",
@@ -136706,10 +136746,20 @@
       113.5852864,
       23.1828579
     ],
-    "current": null,
-    "status": "unverified",
-    "distanceKm": null,
-    "candidates": []
+    "current": [
+      113.5852997,
+      23.1828574
+    ],
+    "status": "verified-within-50m",
+    "distanceKm": 0.001,
+    "source": {
+      "selectedId": "node/12712348627",
+      "sourceIds": [
+        "node/12712348627"
+      ],
+      "reason": "unique-source-location",
+      "matchSource": "name:zh"
+    }
   },
   {
     "name": "永宁县",
@@ -144494,10 +144544,20 @@
       113.5861569,
       23.2870434
     ],
-    "current": null,
-    "status": "unverified",
-    "distanceKm": null,
-    "candidates": []
+    "current": [
+      113.5861666,
+      23.2870417
+    ],
+    "status": "verified-within-50m",
+    "distanceKm": 0.001,
+    "source": {
+      "selectedId": "node/12712348628",
+      "sourceIds": [
+        "node/12712348628"
+      ],
+      "reason": "unique-source-location",
+      "matchSource": "name:zh"
+    }
   },
   {
     "name": "镇宁",
@@ -146141,10 +146201,20 @@
       113.4392861,
       23.362105
     ],
-    "current": null,
-    "status": "unverified",
-    "distanceKm": null,
-    "candidates": []
+    "current": [
+      113.4392861,
+      23.362105
+    ],
+    "status": "verified-within-50m",
+    "distanceKm": 0,
+    "source": {
+      "selectedId": "node/12712348632",
+      "sourceIds": [
+        "node/12712348632"
+      ],
+      "reason": "unique-source-location",
+      "matchSource": "name:zh"
+    }
   },
   {
     "name": "钟鸣",
