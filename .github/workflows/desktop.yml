@@ -25,7 +25,7 @@ jobs:
           - runner: windows-11-arm
             arch: arm64
             artifact: Windows-arm64-Setup.exe
-          - runner: macos-15
+          - runner: macos-26
             arch: arm64
             artifact: macOS-arm64.dmg
           - runner: ubuntu-24.04
