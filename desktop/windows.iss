@@ -48,6 +48,28 @@ Name: "{userdesktop}\{#Product}"; Filename: "{app}\{#Product}.exe"; Tasks: deskt
 [Run]
 Filename: "{app}\{#Product}.exe"; Description: "启动 {#Product}"; Flags: nowait postinstall skipifsilent
 
+[Code]
+const
+  TileRoot = 'Software\Microsoft\Windows\CurrentVersion\Start\TileProperties';
+  UtilitiesCategory = 9;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  TileKey: String;
+  Category: Cardinal;
+begin
+  if CurStep <> ssPostInstall then Exit;
+  // 部分 Windows 11 版本按快捷方式目标路径缓存分类。仅尝试设置未分类的应用。
+  if not RegKeyExists(HKCU, TileRoot) then Exit;
+  TileKey := TileRoot + '\W~' + ExpandConstant('{app}\{#Product}.exe');
+  if RegValueExists(HKCU, TileKey, 'Category') then
+  begin
+    if not RegQueryDWordValue(HKCU, TileKey, 'Category', Category) then Exit;
+    if Category <> 0 then Exit;
+  end;
+  RegWriteDWordValue(HKCU, TileKey, 'Category', UtilitiesCategory);
+end;
+
 [Messages]
 SetupAppTitle=安装程序
 SetupWindowTitle=安装 %1

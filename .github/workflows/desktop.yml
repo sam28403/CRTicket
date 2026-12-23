@@ -82,6 +82,8 @@ jobs:
           trap 'hdiutil detach "$mount"' EXIT
           ditto "$mount/$PRODUCT.app" "$RUNNER_TEMP/$PRODUCT.app"
           codesign --verify --deep --strict "$RUNNER_TEMP/$PRODUCT.app"
+          plist="$RUNNER_TEMP/$PRODUCT.app/Contents/Info.plist"
+          test "$(plutil -extract LSApplicationCategoryType raw "$plist")" = public.app-category.utilities
           lipo "$RUNNER_TEMP/$PRODUCT.app/Contents/MacOS/$PRODUCT" -verify_arch arm64
           test -s "$RUNNER_TEMP/$PRODUCT.app/Contents/Resources/app.asar"
       - name: Verify Debian package and installation

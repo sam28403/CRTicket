@@ -36,6 +36,7 @@ const [directory] = await packager({
   name,
   executableName: process.platform === 'linux' ? id : name,
   appBundleId: ci ? 'cc.samlab.ticket.ci' : 'cc.samlab.ticket',
+  appCategoryType: 'public.app-category.utilities',
   icon,
   overwrite: true,
   ignore: [
