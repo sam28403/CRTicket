@@ -536,16 +536,17 @@ const saveTicket = async () => {
       distance: ticket.distance,
     })
 
-    const res = isEditMode.value
+    const editing = isEditMode.value
+    const res = editing
       ? await api.post(`/ticket/update/${editingTicketId.value}`, payload)
       : await api.post('/ticket/add', payload)
 
     if (res.data.success) {
-      ElMessage.success(isEditMode.value ? '记录更新成功' : '车票保存成功')
+      ElMessage.success(editing ? '记录更新成功' : '车票保存成功')
       dialogFormVisible1.value = false
-      await loadTickets()
       editingTicketId.value = null
       saveDistance.value = false
+      await loadTickets({ preservePage: editing })
     } else {
       ElMessage.error(res.data.message)
     }
@@ -554,7 +555,7 @@ const saveTicket = async () => {
   }
 }
 
-const loadTickets = async () => {
+const loadTickets = async ({ preservePage = false } = {}) => {
   const currentUser = getCurrentUser()
   if (!currentUser) return
 
@@ -564,7 +565,8 @@ const loadTickets = async () => {
     tickets.value = Array.isArray(res?.data?.data)
       ? res.data.data
       : (Array.isArray(res?.data) ? res.data : [])
-    currentPage.value = 1
+    const lastPage = Math.max(1, Math.ceil(tickets.value.length / pageSize))
+    currentPage.value = preservePage ? Math.min(currentPage.value, lastPage) : 1
 
     trips.value = tickets.value.length
     distance.value = tickets.value.reduce(

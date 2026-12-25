@@ -34,6 +34,7 @@
       >Sam-Lab CR Ticket Maker</h2>
       <el-form
           :model="ticket"
+          :disabled="isDesktop && isSavingTicket"
           :rules="rules"
           ref="formRef"
           label-width="100px"
@@ -229,20 +230,29 @@
           </div>
         </div>
         <div class="download-buttons">
-          <el-button type="primary" @click="downloadPDF">
+          <el-button
+              type="primary"
+              :disabled="isDesktop && isSavingTicket"
+              @click="downloadTicket(downloadTicketPDF)"
+          >
             <el-icon><Document /></el-icon>
             下载 PDF
           </el-button>
 
-          <el-button type="success" @click="downloadPNG">
+          <el-button
+              type="success"
+              :disabled="isDesktop && isSavingTicket"
+              @click="downloadTicket(downloadTicketPNG)"
+          >
             <el-icon><Picture /></el-icon>
             下载 PNG
           </el-button>
           <el-button
+              v-if="!isDesktop"
               type="success"
               :disabled="isGithubPagesBuild"
               :loading="isSavingTicket"
-              @click="saveTicket"
+              @click="saveTicket()"
           >
             <el-icon><Checked /></el-icon>
             存储到账户
@@ -260,7 +270,7 @@ import { announcementOpen } from '@/utils/announcement.js'
 import UpdateLogDialog from '@/components/UpdateLogDialog.vue'
 import BackButton from '@/components/BackButton.vue'
 import ThemeSelect from '@/components/ThemeSelect.vue'
-import {computed, h, onMounted, onUnmounted, reactive, ref, watch} from 'vue'
+import {computed, h, nextTick, onMounted, onUnmounted, reactive, ref, watch} from 'vue'
 import {ElButton, ElIcon, ElMessage, ElMessageBox, ElNotification} from 'element-plus'
 import TicketArtwork from '@/components/TicketArtwork.vue'
 import { useTicketQRCode } from '@/composables/useTicketQRCode.js'
@@ -269,7 +279,8 @@ import {Check, Checked, Close, Document, Picture, Star, User} from '@element-plu
 import { useRouter } from 'vue-router'
 import api from '@/api.js'
 import { useUserStore } from '@/stores/user.js'
-import { isGithubPagesBuild } from '@/config/deploy.js'
+import { createDesktopTicketSave, resetTicketForm } from '@/utils/desktopTicketSave.js'
+import { isDesktop, isGithubPagesBuild } from '@/config/deploy.js'
 import { DesktopUpdate } from '@/components/desktopUpdate.js'
 import { downloadTicketPDF, downloadTicketPNG, renderTicketImage } from '@/utils/ticketExport.js'
 import {
@@ -447,36 +458,17 @@ watch(qrCodeUrl, () => {
   scheduleMobilePreviewRender()
 })
 
-const downloadPDF = async () => {
-  if (getTrainNumberError(ticket.trainNo)) {
-    ElMessage.warning(getTrainNumberError(ticket.trainNo))
-    return
+async function downloadTicket(download) {
+  const exportFile = async number => {
+    const image = await renderTicketImage(html2canvas, ticketRef.value)
+    await download(image, number)
   }
-  if (!hasRequiredTicketFields(ticket)) {
-    ElMessage.warning('请填写所有必填项')
-    return
-  }
+  if (isDesktop) return saveTicket(exportFile)
 
-  const element = ticketRef.value
-  const imgData = await renderTicketImage(html2canvas, element)
-
-  await downloadTicketPDF(imgData, ticket.number)
-}
-
-const downloadPNG = async () => {
-  if (getTrainNumberError(ticket.trainNo)) {
-    ElMessage.warning(getTrainNumberError(ticket.trainNo))
-    return
-  }
-  if (!hasRequiredTicketFields(ticket)) {
-    ElMessage.warning('请填写所有必填项')
-    return
-  }
-
-  const element = ticketRef.value
-  const imgData = await renderTicketImage(html2canvas, element)
-
-  downloadTicketPNG(imgData, ticket.number)
+  const error = getTrainNumberError(ticket.trainNo)
+  if (error) return ElMessage.warning(error)
+  if (!hasRequiredTicketFields(ticket)) return ElMessage.warning('请填写所有必填项')
+  await exportFile(ticket.number)
 }
 
 const router = useRouter()
@@ -519,7 +511,21 @@ const getCurrentUser = () => {
   return JSON.parse(localStorage.getItem('user'))
 }
 
-const saveTicket = async () => {
+async function storeTicket(payload) {
+  const { data } = await api.post('/ticket/add', payload)
+  if (!data.success) throw new Error(data.message || '保存失败')
+}
+
+const saveDesktopTicket = createDesktopTicketSave({
+  store: storeTicket,
+  async reset() {
+    resetTicketForm(ticket, credit, value3)
+    await nextTick()
+    formRef.value?.clearValidate()
+  },
+})
+
+const saveTicket = async (download) => {
   if (getTrainNumberError(ticket.trainNo)) {
     ElMessage.warning(getTrainNumberError(ticket.trainNo))
     return
@@ -541,33 +547,30 @@ const saveTicket = async () => {
     return
   }
 
-  const validDistance = await formRef.value.validateField('distance').catch(() => false)
-  if (!validDistance || isSavingTicket.value) return
-
   isSavingTicket.value = true
   try {
-    const res = await api.post(
-      '/ticket/add',
-      buildTicketPayload(ticket, {
-        userId: currentUser.id,
-        useCredit: credit.value,
-        finalSeatType: finalSeatType.value,
-        hasConditioner: value3.value,
-        distance: ticket.distance,
-      })
-    )
+    const validDistance = await formRef.value.validateField('distance').catch(() => false)
+    if (!validDistance) return
 
-    if (res.data.success) {
-      ElMessage.success('车票保存成功')
+    const payload = buildTicketPayload(ticket, {
+      userId: currentUser.id,
+      useCredit: credit.value,
+      finalSeatType: finalSeatType.value,
+      hasConditioner: value3.value,
+      distance: ticket.distance,
+    })
+    if (isDesktop) {
+      await saveDesktopTicket(payload, download)
     } else {
-      ElMessage.error(res.data.message)
+      await storeTicket(payload)
     }
+    ElMessage.success(download ? '车票已保存到历史记录并导出' : '车票保存成功')
   } catch (err) {
     if (err.response?.status === 401) {
       userStore.setLogin(false)
       ElMessage.warning('请先登录')
     } else {
-      ElMessage.error('保存失败')
+      ElMessage.error(err.response?.data?.message || err.message || '保存失败')
     }
   } finally {
     isSavingTicket.value = false
