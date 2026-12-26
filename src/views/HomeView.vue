@@ -65,6 +65,14 @@ import { vScrollReveal } from '@/components/overview/scrollReveal.js'
 </template>
 
 <style scoped>
+:global(html:has(#app > .overview)) {
+  scrollbar-width: none;
+}
+
+:global(html:has(#app > .overview)::-webkit-scrollbar) {
+  display: none;
+}
+
 .overview {
   background: var(--el-bg-color);
   color: var(--el-text-color-primary);
