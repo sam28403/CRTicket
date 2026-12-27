@@ -3,6 +3,7 @@ import {
   backupTicketFingerprint, normalizeBackupTicket, parseTicketBackup,
 } from '../src/utils/ticketBackup.js'
 import { ticketQuota } from '../server/routes/ticketValidation.js'
+import { isAllowedTicketTrain } from '../src/utils/ticketTrainNumber.js'
 
 const defaultUsername = '默认用户'
 const database = openDB('CRTicket', 2, {
@@ -42,6 +43,9 @@ export async function changeTicket(id, input) {
   const existing = await tx.store.get(id)
   if (!existing) throw new Error('记录不存在')
   if (ticket) {
+    if (!isAllowedTicketTrain(ticket.train_no, ticket.travel_date, existing)) {
+      throw new Error('请输入正确的车次')
+    }
     await tx.store.put({ ...existing, ...ticket, created_at: existing.created_at })
   } else {
     await tx.store.delete(id)
@@ -61,6 +65,9 @@ export async function insertTickets(input, importing = false) {
       if (!importing) throw new Error('车票格式有误')
       counts.invalid++
       continue
+    }
+    if (!importing && !isAllowedTicketTrain(ticket.train_no, ticket.travel_date)) {
+      throw new Error('请输入正确的车次')
     }
     if (seen) {
       const key = backupTicketFingerprint(ticket)

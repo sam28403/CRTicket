@@ -1,6 +1,7 @@
 import express from 'express'
 import stationData from '../../src/station_name.js'
 import { rateLimit } from '../security.js'
+import { isValidTrainNumber } from '../../src/utils/trainNumberRules.js'
 import { isTrainQueryDateInRange } from '../../src/utils/trainQueryDate.js'
 import { normalizeStationName } from '../../src/utils/stationName.js'
 import { loadLltDatabase } from './lltskb.js'
@@ -16,7 +17,7 @@ const stationCodes = new Map(stationData.split('@').filter(Boolean).map(row => {
 }))
 
 export function validateTrainQuery({ train, date }, now = Date.now()) {
-  if (typeof train !== 'string' || !/^[A-Z]?\d{1,5}$/.test(train)) {
+  if (!isValidTrainNumber(train)) {
     return '请输入完整车次，例如 G3、T2352 或 V6061'
   }
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return '请选择始发日期'

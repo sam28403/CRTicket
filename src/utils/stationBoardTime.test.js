@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { stationBoardRows } from './stationBoard.js'
 import { currentTrainHighlights } from './stationBoardTime.js'
 
-const fastTrains = ['G123', 'D123', 'C123', 'S123', 'G123AB']
-const regularTrains = ['Z123', 'K123', 'T123', 'Y123', '4181/4184', '1234AA']
+const fastTrains = ['X123', 'G123', 'T123', 'K123', 'D123', 'C123', 'S123', 'G123AB']
+const regularTrains = ['Z123', 'N123', 'V123', 'Y123', 'V6501/V6504', 'N123B']
 const tenOClock = 10 * 3600
 
 function colors(trains, seconds, tab = 'all') {
@@ -82,6 +82,15 @@ test('跨午夜途经车使用相对当日的到发时间，不能误判为始�
   assert.deepEqual(colors(tomorrow, 23 * 3600 + 54 * 60 + 59), { green: [], amber: [] })
   assert.deepEqual(colors(tomorrow, 23 * 3600 + 55 * 60), { green: ['G2'], amber: [] })
   assert.deepEqual(colors(tomorrow, 23 * 3600 + 58 * 60), { green: [], amber: ['G2'] })
+})
+
+test('纯数字车次不再提前高亮始发和途经开车状态', () => {
+  for (const train of ['1461', '4181/4184', '1234AA']) {
+    for (const arrival of [null, '09:58']) {
+      const rows = [{ train, arrival, departure: '10:00' }]
+      assert.deepEqual(colors(rows, tenOClock - 5 * 60), { green: [], amber: [] }, train)
+    }
+  }
 })
 
 test('未指定类别不套用绿色窗口，但已在站内仍为琥珀色', () => {

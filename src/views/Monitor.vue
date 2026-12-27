@@ -218,13 +218,8 @@ function reset() {
 }
 
 watch([from, to, date], reset, { flush: 'sync' })
-watch(trainFilterError, (message, previousMessage) => {
-  if (!message) {
-    if (error.value === previousMessage) error.value = ''
-    return
-  }
-  stop()
-  error.value = message
+watch(trainFilterError, (message) => {
+  if (message) stop()
 }, { flush: 'sync' })
 watch(
   [
@@ -244,7 +239,6 @@ watch(
 )
 
 function parameters() {
-  if (trainFilterError.value) throw new Error(trainFilterError.value)
   const start = stations.find((station) => station.name === from.value.trim())
   const end = stations.find((station) => station.name === to.value.trim())
 
@@ -258,7 +252,7 @@ function parameters() {
 }
 
 async function query(startMonitor = false) {
-  if (loading.value) return
+  if (loading.value || trainFilterError.value) return
 
   let params
   try {
@@ -271,10 +265,7 @@ async function query(startMonitor = false) {
   clearTimeout(timer)
   if (startMonitor) {
     await requestNotificationPermission()
-    if (trainFilterError.value) {
-      error.value = trainFilterError.value
-      return
-    }
+    if (trainFilterError.value) return
     monitoring.value = true
     previous = new Map()
   }

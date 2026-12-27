@@ -28,17 +28,23 @@ test('批量保存校验登录、数量、用户归属、配额及事务回滚�
       body: JSON.stringify({ tickets }),
     })
     assert.equal((await request([{}], false)).status, 401)
-    for (const invalid of [[], null, Array(1001).fill({}), [{ price: -1 }]]) {
+    const first = { user_id: 999, train_no: 'G1', price: 525 }
+    const second = { train_no: 'V6061', price: 7 }
+    for (const invalid of [
+      [], null, Array(1001).fill(first), [{ ...first, price: -1 }],
+      [first, {}], [first, { train_no: '1461' }], [first, { train_no: 'V6000' }],
+    ]) {
       assert.equal((await request(invalid)).status, 400)
     }
-    assert.equal((await request([{ user_id: 999, train_no: 'G1', price: 525 }, { price: 7 }])).status, 200)
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM tickets').get().n, 0)
+    assert.equal((await request([first, second])).status, 200)
     assert.deepEqual(db.prepare('SELECT DISTINCT user_id FROM tickets').all(), [{ user_id: 1 }])
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM tickets').get().n, 2)
-    assert.equal((await request([{ price: 1 }, { price: 13 }])).status, 500)
+    assert.equal((await request([first, { ...second, price: 13 }])).status, 500)
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM tickets').get().n, 2)
     db.exec(`WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM n WHERE x<9997)
       INSERT INTO tickets (user_id) SELECT 1 FROM n`)
-    assert.equal((await request([{}, {}])).status, 409)
+    assert.equal((await request([first, second])).status, 409)
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM tickets').get().n, 9999)
   } finally {
     await new Promise(resolve => server.close(resolve))

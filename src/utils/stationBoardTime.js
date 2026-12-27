@@ -23,8 +23,8 @@ export function stationRowTiming(row, tab) {
   const departureSeconds = eventSeconds(row.departure, row.departureLabel)
   const terminal = Number.isFinite(arrivalSeconds) && !Number.isFinite(departureSeconds)
   const code = displayTrainCode(row.train).split('/')[0].toUpperCase()
-  const fastTrain = /^[GDCS]\d+$/.test(code)
-  const regularTrain = /^(?:[ZKTY]\d+|\d{4})$/.test(code)
+  const fastTrain = /^[XGTKDCS]\d+$/.test(code)
+  const regularTrain = /^[ZNVY]\d+$/.test(code)
   let leadMinutes = 0
   if (terminal) leadMinutes = 10
   else if (fastTrain || regularTrain) {

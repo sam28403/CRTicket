@@ -30,7 +30,7 @@ test('历史导入保留创建时间、忽略备份身份和设置，满额重�
   await post('/user/register', credentials)
   const user = (await post('/user/login', credentials)).data.user
   const record = {
-    ticket_number: 'ZERO', train_no: 'V1', price: 0, distance: 0,
+    ticket_number: 'ZERO', train_no: '1461', price: 0, distance: 0,
     use_credit: 1, has_conditioner: 0, created_at: '2026-01-02T03:04:05.000Z',
     id: 'android-id', user_id: 'device',
   }
@@ -44,6 +44,7 @@ test('历史导入保留创建时间、忽略备份身份和设置，满额重�
   assert.deepEqual(imported.data.data, { imported: 1, skipped: 1, invalid: 2, total: 4 })
   const saved = db.prepare('SELECT * FROM tickets WHERE user_id = ?').get(user.id)
   assert.equal(saved.created_at, record.created_at)
+  assert.equal(saved.train_no, '1461')
   assert.equal(saved.price, 0)
   assert.equal(saved.user_id, user.id)
   assert.equal(db.prepare('SELECT username FROM users WHERE id = ?').get(user.id).username,

@@ -84,8 +84,13 @@ const updateTicketHandler = (req, res) => {
         return;
     }
 
-    if (!validTicket(t)) return res.status(400).json({ success: false, message: "车票字段格式错误或过长" });
     try {
+        const existing = db.prepare(
+            "SELECT train_no, travel_date FROM tickets WHERE id = ? AND user_id = ?"
+        ).get(id, sessionUser.userId);
+        if (!validTicket(t, existing)) {
+            return res.status(400).json({ success: false, message: "车次或车票字段格式有误" });
+        }
         const stmt = db.prepare(`
             UPDATE tickets SET
                 ticket_number = ?,

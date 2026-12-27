@@ -1,10 +1,12 @@
+import { isAllowedTicketTrain } from "../../src/utils/ticketTrainNumber.js";
+
 const textFields = [
     "ticket_number", "train_no", "departure_station", "arrival_station",
     "travel_date", "departure_time", "seat_type", "seat_no", "sell_place",
     "gate_info", "message", "theme"
 ];
 
-export const validTicket = ticket => {
+export const validTicketFields = ticket => {
     if (!ticket || typeof ticket !== "object" || Array.isArray(ticket)) return false;
     for (const field of textFields) {
         const value = ticket[field];
@@ -23,5 +25,8 @@ export const validTicket = ticket => {
     }
     return true;
 };
+
+export const validTicket = (ticket, existing) =>
+    validTicketFields(ticket) && isAllowedTicketTrain(ticket.train_no, ticket.travel_date, existing);
 
 export const ticketQuota = 10000;

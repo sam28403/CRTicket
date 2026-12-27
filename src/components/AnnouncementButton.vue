@@ -12,6 +12,7 @@
     </button>
     <el-dialog
       v-model="announcementOpen"
+      class="announcement-dialog"
       title="全局通知"
       :z-index="3100"
       width="min(720px, calc(100vw - 32px))"
@@ -35,6 +36,25 @@ import { Bell } from '@element-plus/icons-vue'
 import { announcementHtml, announcementOpen, hideAnnouncement } from '@/utils/announcement.js'
 import '@/assets/styles/update-log.css'
 </script>
+
+<style>
+.announcement-dialog.el-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+}
+
+.announcement-dialog .el-dialog__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.announcement-dialog .update-log {
+  overscroll-behavior-y: contain;
+}
+</style>
 
 <style scoped>
 .announcement-button {

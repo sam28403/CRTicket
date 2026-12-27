@@ -88,6 +88,25 @@ async function sample(row = fields(), extras = {}) {
   return { result, calls }
 }
 
+test('调试车票逐段校验候选车次，票面只接受合法单车次', async () => {
+  const load = train => async () => ({
+    ...database,
+    trains: new Map([[train, { ...offline, train }]]),
+  })
+  for (const train of ['1461', 'L1', 'G01', 'C3000', 'V6000', 'G3B', 'G1/9999', 'G1/L2']) {
+    await assert.rejects(sample(fields(), { loadDatabase: load(train) }), /没有该日期开行/, train)
+  }
+  for (const train of ['X9998', 'N1998', 'V6501/6504', 'G1/G2']) {
+    const row = fields()
+    row[3] = train.split('/')[0]
+    const { result } = await sample(row, { loadDatabase: load(train) })
+    assert.equal(result.sample.trainNo, row[3])
+  }
+  const row = fields()
+  row[3] = 'G1/G2'
+  assert.equal((await sample(row)).result.sample, null)
+})
+
 test('在线时刻、始发日期、站序和报价唯一匹配后才生成完整样本', async () => {
   const { result, calls } = await sample()
   assert.equal(calls, 2)

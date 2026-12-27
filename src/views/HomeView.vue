@@ -73,6 +73,11 @@ import { vScrollReveal } from '@/components/overview/scrollReveal.js'
   display: none;
 }
 
+/* 首页已隐藏页面滚动条，弹窗锁定滚动时无需再预留宽度。 */
+:global(body.el-popup-parent--hidden:has(#app > .overview)) {
+  width: 100% !important;
+}
+
 .overview {
   background: var(--el-bg-color);
   color: var(--el-text-color-primary);

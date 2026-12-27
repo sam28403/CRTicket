@@ -21,6 +21,7 @@
             v-model:credit="credit"
             v-model:conditioner="value3"
             :ticket="ticket"
+            :train-error="trainError"
             :is-edit-mode="isEditMode"
             :air-switch-disabled="airSwitchDisabled"
             @save="saveTicket"
@@ -194,6 +195,7 @@ import { useUserStore } from '@/stores/user.js'
 import api from '@/api.js'
 import { downloadTicketPNG, renderTicketImage } from '@/utils/ticketExport.js'
 import { getDepartureMinutes } from '@/utils/trainTime.js'
+import { isAllowedTicketTrain } from '@/utils/ticketTrainNumber.js'
 import {
   buildTicketPayload,
   createDefaultTicket,
@@ -270,6 +272,13 @@ const formatMoney = (val) => {
 }
 
 const tickets = ref([])
+const trainError = computed(() => {
+  const existing = isEditMode.value
+    ? tickets.value.find(row => row.id === editingTicketId.value)
+    : undefined
+  return isAllowedTicketTrain(ticket.trainNo, ticket.date, existing)
+    ? '' : getTrainNumberError(ticket.trainNo)
+})
 const historyTicketRef = ref(null)
 const downloadQrCodeUrl = ref('')
 const downloadTicket = reactive({
@@ -424,10 +433,6 @@ const generateDownloadQRCode = async (text) => {
 }
 
 const downloadHistoryPNG = async (row) => {
-  if (getTrainNumberError(row.trainNo)) {
-    ElMessage.warning(getTrainNumberError(row.trainNo))
-    return
-  }
   if (!hasRequiredTicketFields(row)) {
     ElMessage.warning('该记录信息不完整，无法下载')
     return
@@ -512,8 +517,8 @@ onMounted(() => {
 
 const saveDistance = ref(false)
 const saveTicket = async () => {
-  if (getTrainNumberError(ticket.trainNo)) {
-    ElMessage.warning(getTrainNumberError(ticket.trainNo))
+  if (trainError.value) {
+    ElMessage.warning(trainError.value)
     return
   }
   if (!hasRequiredTicketFields(ticket)) {

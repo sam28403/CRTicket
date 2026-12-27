@@ -2,25 +2,27 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { getTrainNumberError, ticketRules } from './ticketShared.js'
 
-test('车次规则接受四位数字、5开头的五位数字及指定字头的1至4位数字', () => {
-  for (const value of ['0000', '1461', '50000', '59999']) {
+test('车次校验接受各号段的首尾车次和小写字头', () => {
+  for (const value of [
+    'X1', 'X9998', 'G1', 'G9998', 'T1', 'T9998', 'K1', 'K9998', 'D1', 'D9998',
+    'C1', 'C2998', 'C7001', 'C7798', 'S1', 'S2998',
+    'Z1', 'Z1998', 'N1', 'N1998',
+    'V1', 'V5998', 'V6001', 'V6501', 'V6998', 'V7001', 'V7998',
+    'Y1', 'Y998', 'Y1001', 'Y9998',
+  ]) {
     assert.equal(getTrainNumberError(value), '', value)
-  }
-  for (const prefix of 'GCDZTKYSgcdztkys') {
-    for (const number of ['1', '12', '123', '1234']) {
-      const value = `${prefix}${number}`
-      assert.equal(getTrainNumberError(value), '', value)
-    }
+    assert.equal(getTrainNumberError(value.toLowerCase()), '', value)
   }
 })
 
-test('车次规则接受新增 N、V、X 号段及小写字头', () => {
+test('车次校验拒绝纯数字、前导零及号段外的车次', () => {
   for (const value of [
-    'N1', 'N1998', 'n1998',
-    'V1', 'V5998', 'V6001', 'V6501', 'V6998', 'V7001', 'V7998', 'v6501',
-    'X1', 'X9998', 'x9998',
+    '0000', '1461', '50000', '59999', 'G0', 'G01', 'D0001',
+    'G9999', 'T9999', 'K9999', 'D9999',
+    'C2999', 'C7000', 'C7799', 'S2999', 'Z1999',
+    'Y999', 'Y1000', 'Y9999',
   ]) {
-    assert.equal(getTrainNumberError(value), '', value)
+    assert.equal(getTrainNumberError(value), '请输入正确的车次', value)
   }
 })
 

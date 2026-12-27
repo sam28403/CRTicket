@@ -113,6 +113,10 @@ test('HTTP 路由校验输入并返回稳定的数据结构', async () => {
   try {
     const invalid = await fetch(`${url}?train=G1&date=2026-02-30`)
     assert.equal(invalid.status, 400)
+    for (const train of ['1461', '50001', 'L1', 'G01', 'C3000', 'V6000', 'X9999']) {
+      const rejected = await fetch(url + '?train=' + train + '&date=' + trainQueryRange().today)
+      assert.equal(rejected.status, 400, train)
+    }
     const valid = await fetch(`${url}?train=g1&date=${trainQueryRange().today}`)
     assert.equal(valid.status, 200)
     const body = await valid.json()

@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 import { attachSession, clearSession, requireSession, revokeUserSessions } from "../auth.js";
 
 import { rateLimit, validPassword, validUsername } from "../security.js";
-import { validTicket, ticketQuota } from "./ticketValidation.js";
+import { validTicketFields, ticketQuota } from "./ticketValidation.js";
 import { ticketFieldValues } from "../../src/utils/ticketFields.js";
 import {
     backupTicketFingerprint as ticketFingerprint,
@@ -440,7 +440,7 @@ router.post("/import-backup", (req, res) => {
         const insertMany = db.transaction((tickets) => {
             for (const rawTicket of tickets) {
                 const ticket = mapBackupTicket(rawTicket);
-                if (!validTicket(ticket)) {
+                if (!validTicketFields(ticket)) {
                     invalid += 1;
                     continue;
                 }
