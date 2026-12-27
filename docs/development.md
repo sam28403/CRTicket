@@ -45,6 +45,9 @@
 | `src/views/HomeView.vue`                                             | 展示首页，包含应用功能和静态演示。                                               |
 | `src/components/overview/` | [首页演示](home-page.md)组件及制票、行程档案、国际联运和余票样例。 |
 | `changelog/`、`src/utils/updateLog.js` | [版本日志](changelog.md)及站内弹窗的 Markdown 加载和渲染。 |
+| `Announcement.md`、`src/utils/announcement.js` | 全局通知正文、弹窗和按内容保存的显示偏好。 |
+| `src/components/shareCRTicket.js` | 复制项目分享文案并调用可用的系统分享菜单。 |
+| `src/views/ArticleView.vue`、`src/utils/travelArticles.js` | 从 CRTicket-Android 的 `master` 分支读取 `travel/` 文章列表和正文。普通加载失败时可读取本地缓存，手动刷新直接请求网络。 |
 | `src/views/MainView.vue`                                             | 车票制作页、车票表单和更新日志入口。                                             |
 | `src/views/Monitor.vue`                                              | 余票查询、筛选、定时监控和提醒页面。                                             |
 | `src/views/TrainQuery.vue` | 车次经停、时间和里程查询页面，国际联运方案不展示线路图。 |

@@ -51,7 +51,17 @@
 - 构建任务摘要可预览标题和 changelog 正文。
 - 审批后，在正文下方追加 `Release notes`，调用 GitHub 自动生成更新记录。
 - 比较起点默认使用按发布时间最近的正式 Release 标签，忽略草稿和预发布；首次发布时由 GitHub 生成首版记录。
-- 附件为普通前端构建的 `CRTicket-frontend.zip`，包含 `dist/`，后端需要单独部署。
+- 网页附件 `CRTicket-frontend.zip` 包含普通生产构建的 `dist/`，后端需要单独部署。
+- 发布工作流同时调用 `desktop.yml` 构建并验证五个正式版安装包。Windows 和 Debian 系 Linux 各提供 x64、ARM64 两种架构，macOS 提供 Apple Silicon 版本。
+- 发布前核对网页 ZIP 和[五个安装包](user-guide.md#桌面版安装与更新)是否齐全。桌面版检查更新时按文件名匹配系统和架构。
+
+推送标签前，可在仓库根目录用 PowerShell 预览发布标题和正文。以下命令只在本地生成
+`release-files/title.txt` 和 `release-files/changelog.md`，不会创建标签或发布 Release。
+
+```powershell
+$env:RELEASE_TAG = 'v' + (Get-Content package.json -Raw | ConvertFrom-Json).version
+node scripts/prepare-release.js
+```
 
 例如将以上文件提交并推送后，在待发布的提交上执行：
 

@@ -8,7 +8,7 @@
 [![Android CI](https://img.shields.io/github/actions/workflow/status/sam28403/CRTicket-Android/ci.yml?branch=master&style=flat-square&label=Android%20CI)](https://github.com/sam28403/CRTicket-Android/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/actions/workflow/status/sam28403/CRTicket/release.yml?style=flat-square&label=Release)](https://github.com/sam28403/CRTicket/actions/workflows/release.yml)
 
-用于生成 CR 样式车票的 Web 应用，支持车票导出、历史记录、余票监控、车次查询和车站大屏。
+CRTicket 提供网页版和 PC 桌面版，支持制作与导出 CR 样式车票、记录行程、监控余票、查询车次和查看车站大屏。
 
 **生成的车票仅供展示，不能作为乘车凭证。**
 
@@ -17,9 +17,15 @@
 [打开网页版演示](https://sam28403.github.io)
 
 首页可预览 V253 车票制作、行程档案、V3888 国际联运时刻表和余票监控。
-要制作自己的车票，请进入 `#/ticket`。演示站点也提供票价计算与价格列表。
+要制作自己的车票，请进入 `#/ticket`。演示站点也提供票价计算、价格列表和铁路旅游文章。
 账户、历史记录、余票监控、车次查询和车站大屏的实际使用需部署后端。
 首页实现说明见[首页展示与交互](docs/home-page.md)。
+
+## 客户端下载
+
+从 [GitHub Releases](https://github.com/sam28403/CRTicket/releases/latest) 下载 PC 正式版。
+Windows 提供 x64 和 ARM64 安装程序，macOS 支持 Apple Silicon，Debian 系 Linux 提供 x64 和 ARM64 安装包。
+桌面版无需自行部署后端，车票保存在本机。详见[桌面版安装与更新](docs/user-guide.md#桌面版安装与更新)。
 
 Android 客户端已独立维护，见 [CRTicket-Android](https://github.com/sam28403/CRTicket-Android)。
 
@@ -34,10 +40,11 @@ CRTicket 是一个免费开源项目，目前不接受任何形式的赞赏。
 ## 主要功能
 
 - 自定义车票信息和背景，导出 PNG 或 PDF。
-- 登录后保存、修改和下载历史车票，查看运转统计与地图。
+- 网页版登录后可保存车票，桌面版导出时自动保存。两者都支持编辑历史车票、查看运转统计与地图、导入导出备份。
 - 查询余票，按车站、时间、车次和席别筛选并定时监控，点击余票数量可查看该席别的实际票价。
 - 查询车次经停时刻、里程和线路图，浏览路路通离线车次列表。
 - 查看当天车站到发大屏和车站地图。
+- 阅读铁路旅游文章，查看沿途图片、车次和车站卡片。
 - 支持亮色、暗色、高对比度主题，可自行部署运行。
 
 ## 快速启动

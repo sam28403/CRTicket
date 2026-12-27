@@ -5,6 +5,36 @@
 - [使用手册](https://github.com/sam28403/CRTicket/wiki/User-Guide)
 - [常见问题](https://github.com/sam28403/CRTicket/wiki/FAQ)
 
+## 桌面版安装与更新
+
+打开 [正式版下载页](https://github.com/sam28403/CRTicket/releases/latest)，在 Assets 中选择与本机系统和处理器匹配的文件。
+
+| 系统 | 安装包 | 安装方式 |
+| --- | --- | --- |
+| Windows | `CRTicket-Windows-x64-Setup.exe` 或 `CRTicket-Windows-arm64-Setup.exe` | 运行安装向导，安装到当前用户。 |
+| macOS 搭载 Apple Silicon | `CRTicket-macOS-arm64.dmg` | 打开磁盘映像，将 CRTicket 拖入“应用程序”。 |
+| Debian 系 Linux | `CRTicket-Linux-x64.deb` 或 `CRTicket-Linux-arm64.deb` | 用系统软件安装器打开，或在下载目录运行 `sudo apt install ./文件名.deb`，将文件名替换为实际包名。 |
+
+正式版可在首页或制票页点击“检查更新”。确认下载后，应用会校验安装包大小和 SHA-256。
+请先保存手头的工作，再启动安装。CRTicket CI 使用独立的本地档案，没有内置更新入口。
+
+## 保存车票与迁移记录
+
+桌面版无需登录。在制票页下载 PDF 或 PNG 时，应用先把车票保存到本机历史记录，再导出文件。
+发起下载后表单会清空。如果没有找到下载的文件，可先到历史记录中查看并重新下载。
+网页版需登录后点击“存储到账户”保存车票。编辑历史车票并保存后，列表会保留当前页码和排序。
+
+更换设备或在 CI 版和正式版之间迁移时，请先在用户页面导出备份，再到目标应用中导入。
+导入 Android 加密备份时需输入备份密码。可迁移的字段和限制见[历史记录备份互通](backup-compatibility.md)。
+
+## 铁路旅游、通知与分享
+
+从首页“铁路旅游”进入文章列表，点击标题阅读游记。图片加载失败时可点击重试。
+GitHub Pages 演示版可阅读文章，查看车次和车站详情请使用 PC 版或 Android 版。
+
+点击右下角的铃铛可重新查看通知。勾选“不默认显示”后，当前通知不再自动弹出，红点也会消失。
+通知内容更新后，下次启动会再次提醒。点击分享按钮可复制 CRTicket 分享文案，支持系统分享的设备还会打开分享菜单。
+
 ## 首页演示与车次查询
 
 首页向下滚动可查看上海松江至武昌的 V253 车票制作过程。行程档案使用独立样例，不读取个人记录。
