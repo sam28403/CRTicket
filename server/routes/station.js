@@ -6,7 +6,7 @@ import { rateLimit } from '../security.js'
 import { loadLltDatabase } from './lltskb.js'
 import { query12306Station, query12306StationForLocalDate } from './station12306.js'
 import { listLltStation } from './stationLlt.js'
-import { loadLcrOfflineDatabase } from '../db/lcrOffline.js'
+import { loadLcrOfflineDatabase } from '../db/timetables/lcrOffline.js'
 import { isInternationalForeignStation } from './internationalTrain.js'
 
 const stations = new Map(parseStations().map(station => [station.name, station]))

@@ -44,7 +44,7 @@ node server/app.js
 - `/api/ticket-samples`
 - `/api/station`
 
-部署时随服务端代码保留 `server/db/lcr-offline.json` 与 `server/db/llt-offline.json`。路路通仍需从后端加载上游数据包，手动补录在解析后合并。更新路路通补录快照后重启后端。
+部署时随服务端代码保留整个 `server/db/timetables/` 目录。路路通仍需从后端加载上游数据包，手动补录在解析后合并。更新路路通补录快照后重启后端。
 
 ### 生产构建
 

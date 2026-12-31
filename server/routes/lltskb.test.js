@@ -145,7 +145,8 @@ test('路路通补录车次按各自开行日进入车次列表和离线车站�
     ['2027-06-21', []],
   ]
   for (const [date, expected] of calendar) {
-    assert.deepEqual(listLltTrains(database, date).trains.map(row => row.train), expected, date)
+    const codes = listLltTrains(database, date).trains.map(row => row.train)
+    assert.deepEqual(codes.filter(code => code.startsWith('V')), expected, date)
   }
 
   for (const [train, date] of [['V4', '2026-11-30'], ['V24', '2026-11-27']]) {
@@ -162,6 +163,28 @@ test('路路通补录车次按各自开行日进入车次列表和离线车站�
   const [arrival] = listLltStation(database, '北京', '2026-11-27')
   assert.equal(arrival.train, 'V24')
   assert.equal(arrival.arrival, '14:35')
+})
+
+test('杭甬城际补录按始发日开行，双向和短途车次从本站起算里程', async () => {
+  const database = await createLltLoader(async () => new Response(archivedFixture))()
+  const expected = {
+    C387: 129, C389: 108, C390: 108, C391: 64, C392: 36, C393: 64,
+    C394: 144, C395: 144, C396: 144, C397: 144, C398: 64, C399: 64, C400: 96,
+  }
+  for (const date of ['2026-12-27', '2026-12-28', '2027-06-14', '2027-06-15']) {
+    const rows = listLltTrains(database, date).trains.filter(row => row.train.startsWith('C'))
+    const active = date === '2026-12-28' || date === '2027-06-14'
+    assert.deepEqual(rows.map(row => row.train), active ? Object.keys(expected) : [])
+    for (const row of rows) assert.equal(row.mileage, expected[row.train])
+  }
+  const date = '2027-01-05'
+  const stops = train => findLltTrainCandidates(database, train, date)[0].stops
+  assert.deepEqual(stops('C394').map(stop => stop.mileage), [0, 48, 80, 104, 108, 118, 129, 144])
+  assert.deepEqual(stops('C395').map(stop => stop.mileage), [0, 15, 26, 36, 40, 64, 96, 144])
+  assert.equal(stops('C395')[4].stay, 1)
+  assert.equal(listLltStation(database, '钱清', date).some(row => row.train === 'C396'), false)
+  const keqiao = listLltStation(database, '柯桥', date).find(row => row.train === 'C396')
+  assert.deepEqual([keqiao.arrival, keqiao.departure], ['14:49', '14:50'])
 })
 
 const dayMs = 24 * 60 * 60 * 1000

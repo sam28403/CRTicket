@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import express from 'express'
-import lcrRules from '../../data/lcr-offline-rules.json' with { type: 'json' }
-import { loadLcrOfflineDatabase } from '../db/lcrOffline.js'
+import lcrRules from '../db/timetables/lcr-offline-rules.json' with { type: 'json' }
+import { loadLcrOfflineDatabase } from '../db/timetables/lcrOffline.js'
 import {
   createLltTrainsRouter,
   findLltTrainCandidates,

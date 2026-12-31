@@ -6,8 +6,8 @@ import { trainStopsInTimeZone } from '../src/utils/trainTimeZoneDisplay.js'
 
 const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const dayMs = 86400000
-const target = new URL('../server/db/lcr-offline.json', import.meta.url)
-const rules = JSON.parse(await readFile(new URL('../data/lcr-offline-rules.json', import.meta.url), 'utf8'))
+const target = new URL('../server/db/timetables/lcr-offline.json', import.meta.url)
+const rules = JSON.parse(await readFile(new URL('../server/db/timetables/lcr-offline-rules.json', import.meta.url), 'utf8'))
 const input = process.argv[2]
 const feed = input ? JSON.parse(await readFile(input, 'utf8')) : await fetchLcrTimetable()
 const checkedAt = new Date(feed.checkedAt).toISOString()

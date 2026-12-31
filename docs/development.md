@@ -107,8 +107,8 @@
 | `server/security.js`                                    | 请求来源、跨域和安全响应头等服务端安全配置。                                         |
 | `server/security.test.js`                               | 服务端安全配置测试。                                                                 |
 | `server/db/db.js`                                       | SQLite 数据库连接、初始化和共享数据库设置。                                          |
-| `server/db/llt-offline.json`                            | 路路通离线补录车次。                                                                |
-| `server/db/lcr-offline.json`                            | 老中铁路离线时刻表快照。                                                           |
+| `server/db/timetables/llt-offline.json`                            | 路路通离线补录车次。                                                                |
+| `server/db/timetables/lcr-offline.json`                            | 老中铁路离线时刻表快照。                                                           |
 | `server/db/ticketQueries.js`                            | 添加车票与导入备份共用的车票插入 SQL。                                               |
 | `server/db/train.db`                                    | 本地运行生成的 SQLite 数据库文件，包含用户和车票记录；被 `.gitignore` 忽略。         |
 | `server/routes/user.js`                                 | 注册、登录、用户资料和账户相关 API。                                                 |
@@ -211,7 +211,13 @@
 
 ### 路路通离线补录
 
-手动补录维护在 [`server/db/llt-offline.json`](../server/db/llt-offline.json)，沿用老中铁路离线快照的 JSON 结构。每笔车次记录包含开行区间、循环规则和逐站数据。时刻使用北京时间，到发跨日数以始发日为第 0 天，累计里程从始发站起算。
+手工时刻表统一放在 [server/db/timetables/](../server/db/timetables/)。老中铁路快照和日期配置按[老中铁路时刻表维护说明](lcr-timetable.md)更新，国际联运全程表由详情接口单独读取。路路通补录统一在 `supplements.js` 注册。
+
+[杭甬城际](../server/db/timetables/hangzhouNingbo.js)按两张城际时刻表录入。路路通 20270105 版 S2101 和 S2102 双向核对杭州南至宁波的站间里程。S1172 从上虞起算，绍兴、柯桥、钱清分别为 28、38、49 公里，因此柯桥距杭州南 64 − 38 = 26 公里。各车以停站距杭州南的里程与始发站里程之差的绝对值作为累计里程。
+
+以宁波站的 144 公里为基准，S1153、S1156 的牟山至宁波为 64 公里，T7567、T7568 的庄桥至宁波为 8 公里，反推牟山为 80 公里、庄桥为 136 公里。该版路路通未找到慈城停站，按[慈城至庄桥 11 公里](https://zh.wikipedia.org/wiki/慈城站_%28中国铁路%29#相邻车站)推算慈城为 125 公里。三站仅补充线路里程。
+
+V4 和 V24 国内段维护在 [`server/db/timetables/llt-offline.json`](../server/db/timetables/llt-offline.json)，沿用老中铁路离线快照的 JSON 结构。每笔车次记录包含开行区间、循环规则和逐站数据。时刻使用北京时间，到发跨日数以始发日为第 0 天，累计里程从始发站起算。
 
 `schedule.startDate` 和 `schedule.endDate` 均包含在有效期内。循环规则的第 0 位对应 `startDate`，后续各位按日期顺延。V4 和 V24 的有效期从星期三开始，周期为 7 天，星期一和星期五分别对应掩码 32 和 4。两车各站里程取 20261205 版 V3 的总里程减去对应站点在 V3 上的累计里程。时刻与开行日期见[使用手册](user-guide.md#补录车次-v4-和-v24)。
 
@@ -219,7 +225,7 @@
 
 ### 国际联运参考时刻表
 
-V3、V4、V23、V24 的联运时刻保存在 [`server/db/international-trains.json`](../server/db/international-trains.json)。各站按站名、实际车次号、到达、出发的顺序存储，换号站的车次按到达、出发顺序记录，详情返回出发车次。`domesticStations` 标识可跳转至车站大屏的国内停站。始发和终到缺少的到发时刻用 `null`。时刻统一为 UTC+8，跨午夜时累加到发日。快照由车次详情接口提供，独立于离线车次列表及国内段开行规则。
+V3、V4、V23、V24 的联运时刻保存在 [`server/db/timetables/international-trains.json`](../server/db/timetables/international-trains.json)。各站按站名、实际车次号、到达、出发的顺序存储，换号站的车次按到达、出发顺序记录，详情返回出发车次。`domesticStations` 标识可跳转至车站大屏的国内停站。始发和终到缺少的到发时刻用 `null`。时刻统一为 UTC+8，跨午夜时累加到发日。快照由车次详情接口提供，独立于离线车次列表及国内段开行规则。
 
 国内站时刻和站间距离沿用现有路路通数据。联运表在二连补齐换号后的到发时刻，境外站取所列时刻表。V4 联运表的国内张家口停站沿用本项目的 11:01 至 11:07。 [V3/4 时刻表](https://zh.wikipedia.org/wiki/V3/4次列车#现行时刻表（2026年起）) [V23/24 时刻表](https://zh.wikipedia.org/wiki/V23/24次列车#现行时刻)
 

@@ -14,7 +14,7 @@
 
 ## 离线时刻表
 
-车次列表、离线车次查询和老挝段车站大屏读取独立的 `server/db/lcr-offline.json`。快照保存 GMT+8 到发时刻、跨日数及累计里程。离线车次详情默认显示万象时间，可切换到北京时间。大屏直接使用万象时间。
+车次列表、离线车次查询和老挝段车站大屏读取独立的 `server/db/timetables/lcr-offline.json`。快照保存 GMT+8 到发时刻、跨日数及累计里程。离线车次详情默认显示万象时间，可切换到北京时间。大屏直接使用万象时间。
 
 离线快照中的车次在各自有效期内每日开行，起止日期均计入。D 字头车次沿用其他数据源。
 
@@ -23,7 +23,7 @@
 | C85、C86、C91、C92、C95、C96 | 2026-11-01 | 2027-06-14 |
 | V159、V160 | 2026-11-25 | 2027-06-14 |
 
-维护开行日期时，只需在 `data/lcr-offline-rules.json` 中设置开始日期和截止日期。
+维护开行日期时，只需在 `server/db/timetables/lcr-offline-rules.json` 中设置开始日期和截止日期。
 默认范围为 2026-11-01 至 2027-06-14，个别车次只填写与默认值不同的日期。
 
 运行 `node scripts/update-lcr-offline.js` 重建快照，也可指定已保存的源文件，例如 `node scripts/update-lcr-offline.js timetable.json`。

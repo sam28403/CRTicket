@@ -26,7 +26,7 @@ await build({
   define: { 'import.meta.env.VITE_DESKTOP_UPDATER': JSON.stringify(!ci) },
   build: { outDir: outDir + '/web' },
 })
-await copyFile('server/db/lcr-offline.json', outDir + '/lcr-offline.json')
+await copyFile('server/db/timetables/lcr-offline.json', outDir + '/lcr-offline.json')
 
 const icon = await prepareIcon(outDir, ci)
 const [directory] = await packager({

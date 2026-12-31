@@ -2,7 +2,7 @@ import express from 'express'
 import { rateLimit } from '../security.js'
 import { loadLltDatabase } from './lltskb.js'
 import { clockMinutes } from './trainClock.js'
-import { loadLcrOfflineDatabase } from '../db/lcrOffline.js'
+import { loadLcrOfflineDatabase } from '../db/timetables/lcrOffline.js'
 import { matchingTrainRecord } from '../../src/utils/trainQueryRecord.js'
 import { internationalDomesticRecords, internationalQueryCode, internationalTrainDetail } from './internationalTrain.js'
 
