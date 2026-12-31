@@ -187303,12 +187303,59 @@
     "matchSource": "name:zh"
   },
   "福安南": {
-    "selectedId": "node/12926120974",
+    "selectedId": "node/5099753623",
     "sourceIds": [
+      "node/5099753623",
       "node/12926120974"
     ],
-    "reason": "unique-source-location",
-    "matchSource": "name"
+    "reason": "user-confirmed-osm-identity",
+    "matchSource": "user-confirmed-alias",
+    "evidence": {
+      "selectedId": "node/5099753623",
+      "aliasOf": "福安",
+      "matchReason": "user-confirmed-osm-identity",
+      "reason": "12306 将电报码 FAS 的福安站更名为福安南，沿用原福安站坐标。",
+      "sources": [
+        "https://www.openstreetmap.org/node/5099753623",
+        "https://www.12306.cn/index/script/core/common/station_name_new_v10123.js"
+      ]
+    }
+  },
+  "福安南火车站": {
+    "selectedId": "node/5099753623",
+    "sourceIds": [
+      "node/5099753623"
+    ],
+    "reason": "user-confirmed-osm-identity",
+    "matchSource": "user-confirmed-alias",
+    "evidence": {
+      "selectedId": "node/5099753623",
+      "aliasOf": "福安",
+      "matchReason": "user-confirmed-osm-identity",
+      "reason": "12306 将电报码 FAS 的福安站更名为福安南，沿用原福安站坐标。",
+      "sources": [
+        "https://www.openstreetmap.org/node/5099753623",
+        "https://www.12306.cn/index/script/core/common/station_name_new_v10123.js"
+      ]
+    }
+  },
+  "福安南站": {
+    "selectedId": "node/5099753623",
+    "sourceIds": [
+      "node/5099753623"
+    ],
+    "reason": "user-confirmed-osm-identity",
+    "matchSource": "user-confirmed-alias",
+    "evidence": {
+      "selectedId": "node/5099753623",
+      "aliasOf": "福安",
+      "matchReason": "user-confirmed-osm-identity",
+      "reason": "12306 将电报码 FAS 的福安站更名为福安南，沿用原福安站坐标。",
+      "sources": [
+        "https://www.openstreetmap.org/node/5099753623",
+        "https://www.12306.cn/index/script/core/common/station_name_new_v10123.js"
+      ]
+    }
   },
   "福安站": {
     "selectedId": "node/5099753623",

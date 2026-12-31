@@ -1,18 +1,17 @@
 import stationData from '../station_name.js'
+import supplements from '../station_supplements.js'
 
-export function parseStations() {
-  return stationData
-    .split('@')
-    .filter(Boolean)
-    .map((item) => {
-      const arr = item.split('|')
-      return {
-        code: arr[0],
-        name: arr[1],
-        telecode: arr[2],
-        en: arr[3],
-        abbr: arr[4],
-        city: arr[7],
-      }
-    })
+function readStations(data) {
+  return data.split('@').filter(Boolean).map(row => {
+    const [code, name, telecode, en, abbr, sequence, cityCode, city] = row.split('|')
+    return { code, name, telecode, en, abbr, sequence, cityCode, city }
+  })
+}
+
+const official = readStations(stationData)
+const officialNames = new Set(official.map(station => station.name))
+const additional = readStations(supplements).filter(station => !officialNames.has(station.name))
+
+export function parseStations({ officialOnly = false } = {}) {
+  return officialOnly ? [...official] : [...official, ...additional]
 }

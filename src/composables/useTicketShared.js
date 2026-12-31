@@ -3,6 +3,7 @@ import { parseStations } from '@/utils/stations.js'
 import { disableAirSeats } from '@/utils/ticketShared.js'
 
 export const stations = parseStations()
+export const officialStations = parseStations({ officialOnly: true })
 
 function normalizeStationName(name, shouldNormalize = false) {
   if (!name) return ''
@@ -11,10 +12,19 @@ function normalizeStationName(name, shouldNormalize = false) {
 }
 
 export function queryStationSearch(queryString, cb) {
+  searchStations(stations, queryString, cb)
+}
+
+export function queryOfficialStationSearch(queryString, cb) {
+  searchStations(officialStations, queryString, cb)
+}
+
+function searchStations(catalog, queryString, cb) {
   const keyword = queryString?.toLowerCase?.() || ''
   const results = queryString
-    ? stations.filter((station) =>
+    ? catalog.filter((station) =>
         station.name.includes(queryString) ||
+        station.code.toLowerCase() === keyword ||
         station.abbr.toLowerCase().includes(keyword) ||
         station.en.toLowerCase().includes(keyword)
       )
@@ -23,7 +33,7 @@ export function queryStationSearch(queryString, cb) {
   cb(
     results.map((station) => ({
       value: station.name,
-      label: `${station.name} (${station.city})`
+      label: station.city ? `${station.name} (${station.city})` : station.name
     }))
   )
 }

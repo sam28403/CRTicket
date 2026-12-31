@@ -88,6 +88,7 @@ npm run dev:full
 
 ## 详细文档
 
+- [项目内使用手册](docs/user-guide.md)
 - [Wiki 使用手册](https://github.com/sam28403/CRTicket/wiki/User-Guide)
 - [Wiki 常见问题](https://github.com/sam28403/CRTicket/wiki/FAQ)
 - [余票监控的车次筛选](docs/user-guide.md#余票监控的车次筛选)

@@ -1,4 +1,14 @@
 {
+  "福安南": {
+    "selectedId": "node/5099753623",
+    "aliasOf": "福安",
+    "matchReason": "user-confirmed-osm-identity",
+    "reason": "12306 将电报码 FAS 的福安站更名为福安南，沿用原福安站坐标。",
+    "sources": [
+      "https://www.openstreetmap.org/node/5099753623",
+      "https://www.12306.cn/index/script/core/common/station_name_new_v10123.js"
+    ]
+  },
   "黄骅南": {
     "selectedId": "node/11297399866",
     "includeStationSuffixes": true,

@@ -88,3 +88,10 @@ GitHub Actions 工作流 `.github/workflows/deploy-to-pages-repo.yml` 在推送 
 ```bash
 npm run preview
 ```
+
+### 完整服务与日志
+
+开发时可运行 `npm run dev:full` 同时启动前端和后端，预览时可运行 `npm run preview:full`。
+生产部署仅将 `dist/` 作为静态目录，并将 `/api` 反向代理到 `127.0.0.1:3000`。
+生产环境需配置 HTTPS 和 `ALLOWED_ORIGINS`，具体要求见[安全修复记录与部署说明](../SECURITY.md)。
+构建、测试、运行及诊断日志统一放在项目根目录的 `log/`，写入前先创建该目录。

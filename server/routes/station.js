@@ -9,7 +9,9 @@ import { listLltStation } from './stationLlt.js'
 import { loadLcrOfflineDatabase } from '../db/timetables/lcrOffline.js'
 import { isInternationalForeignStation } from './internationalTrain.js'
 
-const stations = new Map(parseStations().map(station => [station.name, station]))
+const stations = new Map(
+  parseStations({ officialOnly: true }).map(station => [station.name, station])
+)
 
 export async function queryStation(station, date, {
   queryOnline = query12306Station,

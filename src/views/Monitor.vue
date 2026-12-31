@@ -9,7 +9,10 @@ import { hasAvailableSeat as available } from '@/utils/seatAvailability.js'
 import { matchesDepartureTime } from '@/utils/trainTime.js'
 import LeftTicketCard from '@/components/LeftTicketCard.vue'
 import TrainTypeSwitches from '@/components/TrainTypeSwitches.vue'
-import { queryStationSearch, stations } from '@/composables/useTicketShared.js'
+import {
+  queryOfficialStationSearch as queryStationSearch,
+  officialStations as stations
+} from '@/composables/useTicketShared.js'
 import { getTrainNumberError } from '@/utils/ticketShared.js'
 import { isOrdinaryTrain } from '@/utils/trainTypeRules.js'
 
