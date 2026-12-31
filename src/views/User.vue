@@ -92,10 +92,7 @@
                   />
                 </el-form-item>
                 <el-form-item v-if="!isDesktop" label="验证码">
-                  <div class="captcha-group">
-                    <el-input-otp v-model="captchaInput" :length="5" size="large"/>
-                    <img ref="captchaImage" alt="点击刷新验证码" @click="refreshCaptcha" />
-                  </div>
+                  <CaptchaField ref="captchaField" v-model="captchaInput" />
                 </el-form-item>
                 <el-button size="large" type="success" :loading="saving" @click="saveProfile">保存更改</el-button>
               </el-form>
@@ -144,10 +141,7 @@
                 />
               </el-form-item>
               <el-form-item label="验证码">
-                <div class="captcha-group">
-                  <el-input-otp v-model="deleteCaptchaInput" :length="5" size="large"/>
-                  <img ref="deleteCaptchaImage" alt="点击刷新验证码" @click="refreshDeleteCaptcha" />
-                </div>
+                <CaptchaField ref="deleteCaptchaField" v-model="deleteCaptchaInput" />
               </el-form-item>
             </el-form>
             <template #footer>
@@ -265,7 +259,7 @@ watch(resolvedTheme, () => {
 }, { flush: 'post' });
 import * as XLSX from "xlsx";
 import api from "@/api.js";
-import { refreshCaptchaImage } from "@/utils/captcha.js";
+import CaptchaField from "@/components/CaptchaField.vue";
 import { parseStations } from "@/utils/stations.js";
 import stationCoordinates, { historicalStationCoordinates, loadChinaMap } from "@/utils/maps/stationCoordinates.js";
 import { createRailwayGeo } from '@/utils/maps/railwayMap.js';
@@ -1153,41 +1147,24 @@ const newUsername = ref(isDesktop ? getCurrentUser()?.username : '')
 const newPassword = ref('')
 const repeatPassword = ref('')
 const captchaInput = ref('')
-const captchaImage = ref(null)
+const captchaField = ref(null)
 const saving = ref(false)
-let currentCaptcha = ""
 
 const deletePassword = ref('')
 const deleteCaptchaInput = ref('')
-const deleteCaptchaImage = ref(null)
+const deleteCaptchaField = ref(null)
 const deleteDialogVisible = ref(false)
 const deleting = ref(false)
-let deleteCurrentCaptcha = ""
 
 function openDeleteDialog() {
   deletePassword.value = ''
   deleteCaptchaInput.value = ''
   deleteDialogVisible.value = true
-  nextTick(() => {
-    refreshDeleteCaptcha()
-  })
-}
-
-function refreshCaptcha() {
-  currentCaptcha = refreshCaptchaImage(captchaImage.value);
-}
-
-function refreshDeleteCaptcha() {
-  deleteCurrentCaptcha = refreshCaptchaImage(deleteCaptchaImage.value);
+  deleteCaptchaField.value?.refresh()
 }
 
 async function saveProfile() {
-  const inputCode = captchaInput.value.trim().toUpperCase();
-  if (!isDesktop && inputCode !== currentCaptcha) {
-    ElMessage.error("验证码错误，请重新输入！");
-    refreshCaptcha();
-    return;
-  }
+  if (!isDesktop && !captchaField.value.validate()) return;
 
   const username = newUsername.value.trim();
   const password = newPassword.value;
@@ -1264,7 +1241,7 @@ async function saveProfile() {
       newPassword.value = "";
       repeatPassword.value = "";
       captchaInput.value = "";
-      if (!isDesktop) refreshCaptcha();
+      if (!isDesktop) captchaField.value.refresh();
       return;
     }
 
@@ -1283,10 +1260,6 @@ onMounted(() => {
     return
   }
 
-  if (!isDesktop) {
-    refreshCaptcha();
-    refreshDeleteCaptcha();
-  }
   // 设置当前月份
   const now = new Date();
   selectedMonth.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -1297,11 +1270,7 @@ onMounted(() => {
 
 async function handleDeleteAccount() {
   const inputCode = deleteCaptchaInput.value.trim().toUpperCase();
-  if (inputCode !== deleteCurrentCaptcha) {
-    ElMessage.error("验证码错误，请重新输入！");
-    refreshDeleteCaptcha();
-    return;
-  }
+  if (!deleteCaptchaField.value.validate()) return;
 
   const password = deletePassword.value;
   if (!password) {
@@ -1342,7 +1311,7 @@ async function handleDeleteAccount() {
 
     if (!response.data.success) {
       ElMessage.error(response.data.message || "验证失败，请稍后重试");
-      refreshDeleteCaptcha();
+      deleteCaptchaField.value.refresh();
       return;
     }
 
@@ -1492,19 +1461,6 @@ async function handleDeleteAccount() {
   margin-bottom: 14px;
 }
 
-.captcha-group {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 20%;
-}
-
-.captcha-group img {
-  cursor: pointer;
-  height: 40px;
-  border-radius: 6px;
-}
-
 .coming-soon-card,
 .statistics-card {
   margin-top: 20px;
@@ -1624,11 +1580,6 @@ async function handleDeleteAccount() {
     width: 100%;
   }
 
-  .captcha-group {
-    width: 100%;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-  }
 
   .user-page :deep(.el-dialog) {
     width: 92vw !important;

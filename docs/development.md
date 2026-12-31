@@ -68,7 +68,7 @@
 | `src/composables/useTheme.js`                                        | 主题状态、系统配色同步和持久化逻辑。                                             |
 | `src/composables/useTicketShared.js`                                 | 车票和余票页面共用的车站搜索及表单逻辑。                                         |
 | `src/composables/useStationBoard.js`                                 | 车站查询、路由站名参数同步、系统时间与跨日刷新。                                 |
-| `src/utils/captcha.js`                                               | 验证码相关工具。                                                                 |
+| `src/components/CaptchaField.vue` | 登录、注册、修改个人信息和删除账户共用的验证码组件。`scripts/captchaPlugin.js` 在构建时适配 svg-captcha 的字体加载，浏览器按需生成 SVG 并在本地校验。 |
 | `src/utils/seatAvailability.js`                                      | 余票数量状态判断和“其他”席别的编码名称。                                         |
 | `src/utils/stations.js`                                              | 车站名称搜索和匹配工具。                                                         |
 | `src/utils/stationName.js`                                           | 站名空白归一化，以及前后端共用的自由输入校验。                                   |

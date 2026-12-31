@@ -37,10 +37,7 @@
                 />
               </el-form-item>
               <el-form-item label="验证码">
-                <div class="captcha-group">
-                  <el-input-otp v-model="captchaInput" :length="5" size="large"/>
-                  <img ref="captchaImage" alt="点击刷新验证码" @click="refreshCaptcha" />
-                </div>
+                <CaptchaField ref="captchaField" v-model="captchaInput" />
               </el-form-item>
               <div class="button-group">
                 <button type="submit" class="btn btn-login" :disabled="submitting">注册</button>
@@ -59,10 +56,10 @@ import ThemeSelect from '@/components/ThemeSelect.vue'
 import AppBrand from '@/components/AppBrand.vue'
 import { User } from "@element-plus/icons-vue";
 import { useRouter } from "vue-router";
-import {onMounted, ref} from "vue";
+import {ref} from "vue";
 import { ElMessage } from 'element-plus';
 import api from "@/api.js";
-import { refreshCaptchaImage } from "@/utils/captcha.js";
+import CaptchaField from "@/components/CaptchaField.vue";
 
 const router = useRouter();
 const goToHistory = () => {
@@ -77,23 +74,11 @@ const password1 = ref('');
 const password2 = ref('');
 const captchaInput = ref('');
 const submitting = ref(false);
-let currentCaptcha = "";
-
-// 通过 ref 获取 captchaImage 元素
-const captchaImage = ref(null);
-
-function refreshCaptcha() {
-  currentCaptcha = refreshCaptchaImage(captchaImage.value);
-}
+const captchaField = ref(null);
 
 function handleSubmit() {
   if (submitting.value) return;
-  const inputCode = captchaInput.value.trim().toUpperCase();
-  if (inputCode !== currentCaptcha) {
-    ElMessage.error("验证码错误，请重新输入！");
-    refreshCaptcha();
-    return;
-  }
+  if (!captchaField.value.validate()) return;
 
   // 验证密码限制：至少8位密码，必须有数字，数字、大写、小写、符号中至少要有两个
   const pwd = password1.value;
@@ -141,9 +126,6 @@ function handleSubmit() {
       });
 }
 
-onMounted(() => {
-  refreshCaptcha();
-});
 </script>
 
 <style>

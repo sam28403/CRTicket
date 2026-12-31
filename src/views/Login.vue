@@ -20,10 +20,7 @@
                 <el-input v-model="password" type="password" show-password placeholder="输入密码" size="large" clearable />
               </el-form-item>
               <el-form-item label="验证码">
-                <div class="captcha-group">
-                  <el-input-otp v-model="captchaInput" :length="5" size="large"/>
-                  <img ref="captchaImage" alt="点击刷新验证码" @click="refreshCaptcha" />
-                </div>
+                <CaptchaField ref="captchaField" v-model="captchaInput" />
               </el-form-item>
               <div class="button-group">
                 <button type="submit" class="btn btn-login" :disabled="submitting">登录</button>
@@ -41,12 +38,12 @@
 import ThemeSelect from '@/components/ThemeSelect.vue'
 import AppBrand from '@/components/AppBrand.vue'
 import { useRoute, useRouter } from "vue-router";
-import {ref, onMounted, computed} from "vue";
+import {ref, computed} from "vue";
 import { ElMessage } from "element-plus";
 import api from "@/api.js";
 import {useUserStore} from "@/stores/user.js";
 import {User} from "@element-plus/icons-vue";
-import { refreshCaptchaImage } from "@/utils/captcha.js";
+import CaptchaField from "@/components/CaptchaField.vue";
 
 const router = useRouter();
 const route = useRoute();
@@ -54,7 +51,7 @@ const username = ref('');
 const password = ref('');
 const captchaInput = ref('');
 const submitting = ref(false);
-let currentCaptcha = "";
+const captchaField = ref(null);
 
 const goToHistory = () => {
   router.push("/history")
@@ -66,22 +63,10 @@ const loginValue = computed({
   set: (val) => userStore.setLogin(val)
 })
 
-// 获取验证码图片
-const captchaImage = ref(null);
-
-function refreshCaptcha() {
-  currentCaptcha = refreshCaptchaImage(captchaImage.value);
-}
-
 function handleSubmit() {
   if (submitting.value) return;
   // 验证验证码
-  const inputCode = captchaInput.value.trim().toUpperCase();
-  if (inputCode !== currentCaptcha) {
-    ElMessage.error("验证码错误，请重新输入！");
-    refreshCaptcha();
-    return;
-  }
+  if (!captchaField.value.validate()) return;
 
   // 验证用户名和密码
   if (!username.value || !password.value) {
@@ -123,10 +108,6 @@ function goToRegister() {
   router.push("/register");
 }
 
-// 初始化验证码
-onMounted(() => {
-  refreshCaptcha();
-});
 </script>
 
 <style scoped>
