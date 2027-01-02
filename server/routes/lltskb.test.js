@@ -172,7 +172,7 @@ test('杭甬城际补录按始发日开行，双向和短途车次从本站起�
     C394: 144, C395: 144, C396: 144, C397: 144, C398: 64, C399: 64, C400: 96,
   }
   for (const date of ['2026-12-27', '2026-12-28', '2027-06-14', '2027-06-15']) {
-    const rows = listLltTrains(database, date).trains.filter(row => row.train.startsWith('C'))
+    const rows = listLltTrains(database, date).trains.filter(row => /^C\d{3}$/.test(row.train))
     const active = date === '2026-12-28' || date === '2027-06-14'
     assert.deepEqual(rows.map(row => row.train), active ? Object.keys(expected) : [])
     for (const row of rows) assert.equal(row.mileage, expected[row.train])

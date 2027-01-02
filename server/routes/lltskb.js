@@ -1,5 +1,5 @@
 import yauzl from 'yauzl'
-import supplements from '../db/timetables/supplements.js'
+import { applySupplements } from '../db/timetables/supplements.js'
 import { applyLltTrainSegments } from './lltTrainSegments.js'
 import { downloadLltDatabase, maxArchiveBytes } from './lltDownload.js'
 
@@ -187,9 +187,7 @@ export function createLltLoader(fetchImpl = fetch) {
           const result = await downloadLltDatabase(fetchImpl, parseLltArchive, cached?.version, validator)
           if (!result.unchanged) {
             const next = result.database
-            for (const item of supplements) {
-              if (!next.trains.has(item.train)) next.trains.set(item.train, item)
-            }
+            applySupplements(next.trains)
             cached = next
             validator = result.validator
           }
