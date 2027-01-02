@@ -6,6 +6,61 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { machineArch, selectUpdate } from '../desktop/update/release.js'
 import { downloadUpdate } from '../desktop/update/download.js'
+import { createUpdateSession } from '../src/components/updateSession.js'
+
+function session(check) {
+  const messages = []
+  const notify = {
+    info: message => messages.push(message),
+    error: message => messages.push(message),
+  }
+  return { ...createUpdateSession({ check }, notify), messages }
+}
+
+test('启动检查无更新或失败时静默，手动检查仍提示结果', async () => {
+  for (const result of [{ message: '已是最新' }, { error: '离线' }, null]) {
+    const update = session(async () => {
+      if (!result) throw new Error()
+      return result
+    })
+    await update.check(true)
+    assert.deepEqual(update.messages, [])
+    await update.check()
+    assert.deepEqual(update.messages, [result?.message ?? result?.error ?? '检查更新失败，请重试'])
+  }
+})
+
+test('启动检查期间手动点击复用请求并显示结果', async () => {
+  const pending = Promise.withResolvers()
+  const calls = []
+  const update = session((_, startup) => {
+    calls.push(startup)
+    return pending.promise
+  })
+  const startup = update.check(true)
+  assert.equal(update.busy.value, false)
+  await update.check()
+  assert.equal(update.busy.value, true)
+  pending.resolve({ message: '已是最新' })
+  await startup
+  assert.deepEqual(calls, [true])
+  assert.deepEqual(update.messages, ['已是最新'])
+  assert.equal(update.busy.value, false)
+})
+
+test('启动发现更新后正常显示下载进度和安装失败提示', async () => {
+  const update = session(async progress => {
+    progress(0)
+    assert.equal(update.percent.value, 0)
+    progress(50)
+    assert.equal(update.percent.value, 50)
+    progress(null)
+    return { error: '安装失败' }
+  })
+  await update.check(true)
+  assert.deepEqual(update.messages, ['安装失败'])
+  assert.equal(update.percent.value, null)
+})
 
 const data = Buffer.from('sample package')
 const digest = 'sha256:' + createHash('sha256').update(data).digest('hex')

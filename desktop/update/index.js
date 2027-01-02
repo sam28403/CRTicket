@@ -79,14 +79,16 @@ async function check(window, version, signal) {
 
 export function registerUpdater(window, version) {
   let active
+  let checked = false
   const trusted = event => event.sender === window.webContents &&
     event.senderFrame === window.webContents.mainFrame &&
     event.senderFrame.url.startsWith('crticket://app/')
   ipcMain.on('update:cancel', event => {
     if (trusted(event)) active?.abort()
   })
-  ipcMain.handle('update:check', async event => {
-    if (!trusted(event) || active) return
+  ipcMain.handle('update:check', async (event, startup) => {
+    if (!trusted(event) || active || (startup && checked)) return
+    checked = true
     active = new AbortController()
     try {
       return { message: await check(window, version, active.signal) }

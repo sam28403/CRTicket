@@ -1,29 +1,27 @@
-<script setup>
-import { ref } from 'vue'
+<script>
 import { ElMessage } from 'element-plus'
+import { createUpdateSession } from './updateSession.js'
 
-const busy = ref(false)
-const percent = ref(null)
 const updater = window.desktopUpdater
+const { busy, percent, check } = createUpdateSession(updater, ElMessage)
+</script>
 
-async function check() {
-  busy.value = true
-  try {
-    const result = await updater.check(value => { percent.value = value })
-    if (result?.error) ElMessage.error(result.error)
-    if (result?.message) ElMessage.info(result.message)
-  } catch {
-    ElMessage.error('检查更新失败，请重试')
-  } finally {
-    busy.value = false
-    percent.value = null
-  }
-}
+<script setup>
+import { onMounted } from 'vue'
+
+defineOptions({ inheritAttrs: false })
+const props = defineProps({ startup: Boolean })
+onMounted(() => {
+  if (props.startup && updater) check(true)
+})
 </script>
 
 <template>
-  <el-button v-if="updater" v-bind="$attrs" :loading="busy" @click="check">检查更新</el-button>
+  <el-button v-if="updater && !startup" v-bind="$attrs" :loading="busy" @click="check()">
+    检查更新
+  </el-button>
   <el-dialog
+    v-if="startup"
     :model-value="percent !== null"
     title="正在下载更新"
     width="min(400px, 90vw)"

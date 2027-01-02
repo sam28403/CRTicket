@@ -15,7 +15,8 @@
 | macOS 搭载 Apple Silicon | `CRTicket-macOS-arm64.dmg` | 打开磁盘映像，将 CRTicket 拖入“应用程序”。 |
 | Debian 系 Linux | `CRTicket-Linux-x64.deb` 或 `CRTicket-Linux-arm64.deb` | 用系统软件安装器打开，或在下载目录运行 `sudo apt install ./文件名.deb`，将文件名替换为实际包名。 |
 
-正式版可在首页或制票页点击“检查更新”。确认下载后，应用会校验安装包大小和 SHA-256。
+Windows、macOS 和 Linux 正式版每次启动时都会在后台检查一次更新。发现适用于本机的新版本时会弹窗询问是否下载。没有可用更新或检查失败时不打扰使用。
+也可在首页或制票页点击“检查更新”查看结果。确认下载后，应用会校验安装包大小和 SHA-256。
 请先保存手头的工作，再启动安装。CRTicket CI 使用独立的本地档案，没有内置更新入口。
 
 ## 车次输入
